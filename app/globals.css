@@ -2,163 +2,40 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300;0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;1,14..32,400&display=swap');
-
-/* ─── Variables de diseño — dark + rosa ─────────────────────────────────── */
-:root {
-  --bg:        #000000;   /* negro puro */
-  --surface:   #0D0D0D;   /* cards */
-  --surface2:  #161616;   /* inputs / hover */
-  --border:    #1F1F1F;   /* bordes muy sutiles */
-  --border2:   #2E2E2E;   /* bordes visibles */
-  --t1:        #FFFFFF;   /* blanco puro — máximo contraste */
-  --t2:        #888888;   /* gris medio */
-  --t3:        #444444;   /* gris oscuro / placeholders */
-  --pink:      #FF00B0;   /* rosa neón — títulos y detalles clave */
-  --pink-soft: #FF66CC;   /* rosa suave */
-  --pink-bg:   #0D0008;   /* fondo con tinte rosa muy oscuro */
-}
-
-/* ─── Base ───────────────────────────────────────────────────────────────── */
-@layer base {
-  html {
-    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    scroll-behavior: smooth;
-  }
-
-  body {
-    background-color: var(--bg);
-    color: var(--t1);
-    font-size: 16px;
-    line-height: 1.6;
-    overflow-x: hidden;
-  }
-
-  * { box-sizing: border-box; }
-
-  ::selection {
-    background-color: #4A1535;
-    color: var(--t1);
-  }
-}
-
-/* ─── Componentes ────────────────────────────────────────────────────────── */
-@layer components {
-
-  /* Botón primario — blanco sobre negro */
-  .btn-primary {
-    @apply inline-flex items-center justify-center gap-2
-           px-7 py-3.5 min-h-[48px] rounded-2xl text-[15px] font-medium
-           active:scale-[0.97] transition-all duration-200;
-    background-color: #FFFFFF;
-    color: #000000;
-  }
-  .btn-primary:hover {
-    background-color: #F0F0F0;
-  }
-
-  /* Botón ghost */
-  .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2
-           px-7 py-3.5 min-h-[48px] rounded-2xl text-[15px] font-medium
-           active:scale-[0.97] transition-all duration-200;
-    border: 1px solid var(--border2);
-    color: var(--t2);
-  }
-  .btn-ghost:hover {
-    border-color: #FFFFFF;
-    color: #FFFFFF;
-  }
-
-  /* Card */
-  .card {
-    @apply rounded-3xl p-6 md:p-8;
-    background-color: var(--surface);
-    border: 1px solid var(--border);
-  }
-
-  /* Label de sección */
-  .section-label {
-    @apply w-fit rounded-full px-3 py-1 text-xs font-semibold tracking-[0.14em] uppercase;
-    background: color-mix(in srgb, var(--pink) 10%, transparent);
-    border: 1px solid color-mix(in srgb, var(--pink) 32%, var(--border));
-    color: var(--pink-soft);
-  }
-
-  /* Input base */
-  .input-base {
-    @apply w-full rounded-2xl px-4 py-3 text-[15px] transition-colors;
-    background-color: var(--surface2);
-    border: 1px solid var(--border);
-    color: var(--t1);
-  }
-  .input-base::placeholder { color: var(--t3); }
-  .input-base:focus {
-    outline: none;
-    border-color: var(--pink);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--pink) 15%, transparent);
-  }
-}
-
-/* ─── Utilidades ─────────────────────────────────────────────────────────── */
-@layer utilities {
-  .text-balance { text-wrap: balance; }
-}
-
-/* Ocultar scrollbar en carruseles */
-.overflow-x-auto::-webkit-scrollbar { display: none; }
-.overflow-x-auto { -ms-overflow-style: none; scrollbar-width: none; }
-
-.ethereal-field {
-  position: absolute;
-  inset: -18vh -12vw;
-  opacity: 0.92;
-  filter: url("#ethereal-shadow-filter") saturate(1.2);
-  background:
-    radial-gradient(ellipse at 18% 12%, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.11) 18%, transparent 42%),
-    radial-gradient(ellipse at 78% 22%, rgba(255, 0, 176, 0.42) 0%, rgba(255, 0, 176, 0.16) 24%, transparent 52%),
-    radial-gradient(ellipse at 44% 58%, rgba(255, 102, 204, 0.28) 0%, rgba(255, 102, 204, 0.09) 28%, transparent 58%),
-    radial-gradient(ellipse at 72% 82%, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.06) 20%, transparent 48%);
-  mask-image:
-    radial-gradient(ellipse at 50% 8%, black 0%, transparent 48%),
-    radial-gradient(ellipse at 48% 46%, black 0%, transparent 62%),
-    radial-gradient(ellipse at 64% 92%, black 0%, transparent 42%);
-  mask-composite: add;
-  animation: ethereal-drift 24s ease-in-out infinite alternate;
-}
-
-.ethereal-grain {
-  position: absolute;
-  inset: 0;
-  opacity: 0.08;
-  background-image:
-    linear-gradient(rgba(255,255,255,0.18) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,0.12) 1px, transparent 1px);
-  background-size: 44px 44px;
-  mask-image: linear-gradient(to bottom, rgba(0,0,0,0.75), transparent 72%);
-}
-
-.ethereal-vignette {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(to bottom, rgba(0,0,0,0.1), rgba(0,0,0,0.5) 58%, #000000 100%),
-    radial-gradient(circle at center, transparent 0%, rgba(0,0,0,0.42) 78%);
-}
-
-@keyframes ethereal-drift {
-  0% {
-    transform: translate3d(-2%, -1%, 0) scale(1);
-  }
-  100% {
-    transform: translate3d(2%, 1.5%, 0) scale(1.05);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ethereal-field {
-    animation: none;
-  }
-}
+:root { color-scheme: dark; --matcha-bg: #090a08; --matcha-ink: #f5f1e8; --matcha-muted: #a6a39a; --matcha-green: #b7d06b; --matcha-pink: #ff42b9; --matcha-line: rgba(245,241,232,.13); }
+* { box-sizing: border-box; }
+html, body { min-height: 100%; margin: 0; background: var(--matcha-bg); }
+body { color: var(--matcha-ink); font-family: Inter, ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+.matcha-page { position: relative; isolation: isolate; display: flex; min-height: 100svh; flex-direction: column; overflow: hidden; padding: clamp(22px,4vw,52px) clamp(20px,6vw,88px) 24px; background: radial-gradient(ellipse at 50% 42%,rgba(183,208,107,.09),transparent 30rem),radial-gradient(ellipse at 50% 100%,rgba(255,66,185,.07),transparent 36rem),var(--matcha-bg); }
+.matcha-grain { position: absolute; z-index: -1; inset: 0; pointer-events: none; opacity: .18; background-image: repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(255,255,255,.018) 4px); }
+.matcha-glow { position: absolute; z-index: -1; width: 28rem; aspect-ratio: 1; border-radius: 50%; filter: blur(90px); opacity: .12; pointer-events: none; }
+.matcha-glow-one { top: 12%; left: -18rem; background: var(--matcha-pink); }
+.matcha-glow-two { right: -18rem; bottom: 8%; background: var(--matcha-green); }
+.matcha-header, .matcha-footer { display: flex; align-items: center; justify-content: space-between; }
+.matcha-brand { display: inline-flex; align-items: center; gap: 11px; color: inherit; text-decoration: none; }
+.matcha-brand-mark { display: grid; width: 34px; height: 34px; place-items: center; border: 1px solid rgba(183,208,107,.62); border-radius: 50%; color: var(--matcha-green); font-family: Georgia,serif; font-size: 18px; line-height: 1; }
+.matcha-brand-name, .matcha-header-note, .matcha-eyebrow, .matcha-coming, .matcha-status, .matcha-footer { font-size: 10px; font-weight: 600; letter-spacing: .17em; }
+.matcha-brand-name { color: var(--matcha-ink); }
+.matcha-brand-name span { color: var(--matcha-muted); font-weight: 400; }
+.matcha-header-note { color: var(--matcha-muted); }
+.matcha-hero { position: relative; display: flex; width: min(100%,900px); flex: 1; flex-direction: column; align-items: center; justify-content: center; align-self: center; padding: 72px 0 86px; text-align: center; }
+.matcha-orbit { position: absolute; top: 50%; left: 50%; z-index: -1; width: min(76vw,640px); aspect-ratio: 1; transform: translate(-50%,-51%); border: 1px solid rgba(245,241,232,.055); border-radius: 50%; }
+.matcha-orbit::before, .matcha-orbit::after, .matcha-orbit-inner { position: absolute; inset: 8%; border: 1px solid rgba(183,208,107,.09); border-radius: 50%; content: ''; }
+.matcha-orbit::after { inset: 17%; border-color: rgba(255,66,185,.08); }
+.matcha-orbit-inner { inset: 26%; border-color: rgba(245,241,232,.08); background: radial-gradient(circle,rgba(183,208,107,.09),transparent 70%); }
+.matcha-orbit-dot { position: absolute; top: 18%; right: 22%; width: 7px; height: 7px; border-radius: 50%; background: var(--matcha-pink); box-shadow: 0 0 22px rgba(255,66,185,.7); }
+.matcha-eyebrow { display: flex; align-items: center; gap: 13px; margin: 0 0 27px; color: var(--matcha-green); }
+.matcha-eyebrow span { width: 23px; height: 1px; background: currentColor; opacity: .7; }
+.matcha-hero h1 { display: flex; flex-direction: column; align-items: center; margin: 0; line-height: .94; }
+.matcha-name { color: var(--matcha-ink); font-family: Georgia,serif; font-size: clamp(76px,15vw,172px); font-weight: 400; letter-spacing: -.075em; }
+.matcha-coming { margin-top: 23px; color: var(--matcha-pink); font-size: clamp(11px,1.5vw,14px); letter-spacing: .42em; }
+.matcha-copy { margin: 35px 0 0; color: var(--matcha-muted); font-size: clamp(15px,2vw,19px); font-weight: 300; letter-spacing: .015em; }
+.matcha-status { display: inline-flex; align-items: center; gap: 13px; margin-top: 54px; padding: 12px 17px; border: 1px solid var(--matcha-line); border-radius: 999px; color: var(--matcha-ink); font-size: 9px; letter-spacing: .2em; background: rgba(9,10,8,.45); }
+.matcha-status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--matcha-green); box-shadow: 0 0 12px rgba(183,208,107,.7); }
+.matcha-footer { justify-content: center; gap: 16px; color: rgba(245,241,232,.48); font-size: 8px; letter-spacing: .16em; }
+.matcha-footer-divider { color: var(--matcha-pink); }
+@media (max-width: 560px) { .matcha-header-note { font-size: 8px; letter-spacing: .1em; } .matcha-brand-name { font-size: 9px; } .matcha-orbit { width: 108vw; } .matcha-footer { gap: 9px; font-size: 7px; letter-spacing: .1em; } .matcha-status { margin-top: 42px; } }
+@media (prefers-reduced-motion: no-preference) { .matcha-orbit { animation: breathe 14s ease-in-out infinite alternate; } .matcha-orbit-dot { animation: pulse 3.2s ease-in-out infinite; } }
+@keyframes breathe { from { opacity: .55; transform: translate(-50%,-51%) scale(.98); } to { opacity: 1; transform: translate(-50%,-51%) scale(1.02); } }
+@keyframes pulse { 50% { opacity: .48; } }
+::selection { color: #090a08; background: var(--matcha-green); }
