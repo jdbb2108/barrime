@@ -43,9 +43,9 @@ function ritualOrder(seed: number) {
 }
 
 function knownRitualIds(ids: unknown) {
-  return Array.isArray(ids) ? [...new Set(ids.filter((id): id is string =>
+  return Array.isArray(ids) ? Array.from(new Set(ids.filter((id): id is string =>
     typeof id === "string" && rituals.some((ritual) => ritual.id === id),
-  ))] : [];
+  ))) : [];
 }
 
 function currentState(state: RitualState, day: string): RitualState {
@@ -87,7 +87,7 @@ function loadState(): RitualState {
       welcomed: saved.welcomed === true,
       revealed: saved.revealed === true,
       saved: collection,
-      discovered: [...new Set([...discovered, ...collection])],
+      discovered: Array.from(new Set([...discovered, ...collection])),
     }, day);
   } catch {
     return newState(day);
