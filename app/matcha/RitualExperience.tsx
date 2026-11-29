@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Fragment, useEffect, useRef, useState, type FormEvent } from "react";
 import { rituals } from "./rituals";
 
 const storageKey = "matcha-ritual-v1";
@@ -105,6 +105,31 @@ function Candle() {
   );
 }
 
+function OpeningTitle() {
+  return (
+    <>
+      <span className="ritual-title-line">La luz</span>{" "}
+      <span className="ritual-title-line">que estás encontrando</span>
+    </>
+  );
+}
+
+function RitualSentences({ text }: { text: string }) {
+  const parts = text.split(/\. (?=[A-ZÁÉÍÓÚÜÑ¿¡])/);
+  if (parts.length === 1) return text;
+
+  return (
+    <>
+      {parts.map((part, index) => (
+        <Fragment key={index}>
+          <span className="ritual-sentence">{part}{index < parts.length - 1 ? "." : ""}</span>
+          {index < parts.length - 1 ? " " : null}
+        </Fragment>
+      ))}
+    </>
+  );
+}
+
 function Collection({ state }: { state: RitualState }) {
   const count = state.discovered.length;
 
@@ -125,7 +150,7 @@ function Collection({ state }: { state: RitualState }) {
             return (
               <li key={id}>
                 <strong>{ritual.title}</strong>
-                <p>{ritual.phrase}</p>
+                <p><RitualSentences text={ritual.phrase} /></p>
                 <a href={"https://www.youtube.com/watch?v=" + ritual.video} target="_blank" rel="noreferrer">Volver a escuchar</a>
               </li>
             );
@@ -164,7 +189,7 @@ function Feedback({ phone, title }: { phone: string; title: string }) {
     <details className="ritual-panel">
       <summary>Diseñemos este ritual juntos</summary>
       <form className="ritual-feedback" onSubmit={submit} onInput={() => setError("")}>
-        <p>Cuéntame qué te hizo bien o qué ajustarías. Con una respuesta basta.</p>
+        <p><RitualSentences text="Cuéntame qué te hizo bien o qué ajustarías. Con una respuesta basta." /></p>
         {questions.map((question) => (
           <label key={question.name}>
             <span>{question.label}</span>
@@ -223,7 +248,6 @@ export default function RitualExperience({ phone }: { phone: string }) {
     ? "https://open.spotify.com/track/" + ritual.spotify
     : "https://open.spotify.com/search/" + encodeURIComponent("Olivia Dean " + ritual.song.replace(/ \((?:en vivo|acústica)\)$/, ""));
   const videoUrl = "https://www.youtube.com/watch?v=" + ritual.video;
-  const title = state?.welcomed ? "Tu próxima pausa" : "La luz que estás encontrando";
 
   function lightCandle() {
     focusHeading.current = true;
@@ -259,13 +283,19 @@ export default function RitualExperience({ phone }: { phone: string }) {
 
         {!revealed ? (
           <section className="ritual-intro" aria-labelledby="ritual-welcome">
-            <h1 id="ritual-welcome">{title}</h1>
-            {!state?.welcomed && (
-              <div className="ritual-letter">
-                <p>Quiero acompañarte en tu camino, cuidar esa luz contigo y ayudar a que brille cada vez más.</p>
-                <p className="ritual-signature">Con cariño, José David</p>
-              </div>
-            )}
+            <div className="ritual-intro-copy">
+              <h1 id="ritual-welcome">{state?.welcomed ? "Tu próxima pausa" : <OpeningTitle />}</h1>
+              {!state?.welcomed && (
+                <div className="ritual-letter">
+                  <p className="ritual-lines">
+                    <span className="ritual-line">Quiero acompañarte en tu camino,</span>{" "}
+                    <span className="ritual-line">cuidar esa luz contigo</span>{" "}
+                    <span className="ritual-line">y ayudar a que brille cada vez más.</span>
+                  </p>
+                  <p className="ritual-signature">Con cariño, José David</p>
+                </div>
+              )}
+            </div>
             <button className="ritual-candle-button" type="button" disabled={!state} onClick={lightCandle}>
               <Candle />
               <span className="ritual-candle-label">{state?.welcomed ? "Encender la pausa de hoy" : "Encender el ritual"}</span>
@@ -276,9 +306,11 @@ export default function RitualExperience({ phone }: { phone: string }) {
             <Candle />
             <p className="ritual-kicker">Tu pausa de hoy</p>
             <div className="ritual-card">
-              <h1 id="ritual-today-title" ref={heading} tabIndex={-1}>{ritual.title}</h1>
-              <blockquote>{ritual.phrase}</blockquote>
-              <p className="ritual-gesture">{ritual.gesture}</p>
+              <h1 id="ritual-today-title" ref={heading} tabIndex={-1}>
+                {ritual.id === "luz" ? <OpeningTitle /> : ritual.title}
+              </h1>
+              <blockquote><RitualSentences text={ritual.phrase} /></blockquote>
+              <p className="ritual-gesture"><RitualSentences text={ritual.gesture} /></p>
             </div>
 
             <div className="ritual-track">
