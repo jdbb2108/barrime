@@ -28,6 +28,21 @@ function ReferenceNote({ food }: { food: Food }) {
   ) : null;
 }
 
+function SavedFoodRow({ food }: { food: Food }) {
+  const energy = calories(food);
+  const count = unitText(food);
+  return (
+    <li className="mari-food-summary">
+      <div>
+        <strong>{food.name}</strong>
+        <small>{energy !== null ? format.format(energy) + " kcal en la porción" : "Calorías pendientes"}</small>
+        <ReferenceNote food={food} />
+      </div>
+      <span>{food.amount !== null ? portionFormat.format(food.amount) + " " + food.unit : "Sin cantidad indicada"}{count && " · " + count}</span>
+    </li>
+  );
+}
+
 function FoodRow({ food, base, change, remove }: {
   food: Food; base?: Food; change: (data: Partial<Food>) => void; remove: () => void;
 }) {
@@ -150,14 +165,7 @@ function MenuEditor({ base, menu, edit }: {
                         ? { ...item, foods: item.foods.map((entry) => entry.id === food.id ? { ...entry, ...patch } : entry) } : item) }))}
                       remove={() => edit((current) => ({ ...current, meals: current.meals.map((item) => item.id === meal.id
                         ? { ...item, foods: item.foods.filter((entry) => entry.id !== food.id) } : item) }))} />
-                  : <li key={food.id} className="mari-food-summary">
-                      <div>
-                        <strong>{food.name}</strong>
-                        <small>{calories(food) !== null ? format.format(calories(food)!) + " kcal en la porción" : "Calorías pendientes"}</small>
-                        <ReferenceNote food={food} />
-                      </div>
-                      <span>{food.amount !== null ? portionFormat.format(food.amount) + " " + food.unit : "Sin cantidad indicada"}{unitText(food) && " · " + unitText(food)}</span>
-                    </li>)}
+                  : <SavedFoodRow key={food.id} food={food} />)}
               </ul>
               {edit && <>
                 <button className="mari-soft" type="button" disabled={meal.foods.length >= 60} onClick={() =>
