@@ -44,7 +44,7 @@ export default function MariWorkspace({ area }: { area: Area }) {
     return () => window.removeEventListener("storage", synchronize);
   }, []);
 
-  function update(actions: (previous: Workspace) => Workspace, message: string, recovery = false) {
+  function update(actions: (previous: Workspace) => Workspace | null, message: string, recovery = false) {
     let latest = current.current;
     if (canPersist) {
       try {
@@ -53,16 +53,22 @@ export default function MariWorkspace({ area }: { area: Area }) {
       } catch { /* Keep the current session if storage is blocked. */ }
     }
     const next = actions(latest);
+    if (!next) {
+      current.current = latest;
+      setData(latest);
+      setNotice("El plan se actualizó en otra pestaña. Descarta el borrador para abrir la versión más reciente.");
+      return false;
+    }
     const serialized = JSON.stringify(next);
     if (!parseWorkspace(serialized)) {
-      setNotice("Los cambios superan el límite del registro. Exporta una copia antes de guardar más datos.");
-      return;
+      setNotice("Los cambios superan el espacio del cuaderno. Exporta una copia antes de guardar más datos.");
+      return false;
     }
     current.current = next;
     setData(next);
     if (!canPersist && !recovery) {
       setNotice("Cambios disponibles en esta pestaña. Exporta una copia para conservarlos.");
-      return;
+      return true;
     }
     try {
       window.localStorage.setItem(storageKey, serialized);
@@ -72,6 +78,7 @@ export default function MariWorkspace({ area }: { area: Area }) {
       setCanPersist(false);
       setNotice("No se pudo guardar en el navegador. Exporta una copia para conservar los cambios.");
     }
+    return true;
   }
 
   async function importFile(file: File) {
@@ -79,7 +86,7 @@ export default function MariWorkspace({ area }: { area: Area }) {
       if (file.size > 4_000_000) throw new Error("Too large");
       const imported = parseWorkspace(await file.text());
       if (!imported) throw new Error("Invalid workspace");
-      update((previous) => mergeWorkspace(previous, imported), "Importación lista. Tus registros existentes se conservaron.", true);
+      update((previous) => mergeWorkspace(previous, imported), "Copia importada. Se conservaron los datos que ya tenías en este navegador.", true);
     } catch {
       setNotice("No se pudo importar. Elige un archivo JSON de Mari válido, de hasta 4 MB.");
     }
@@ -111,7 +118,7 @@ export default function MariWorkspace({ area }: { area: Area }) {
         <div className="mari-hero">
           <div>
             <h1>{editorArea ? "Nutrición" : "Ejercicio"}</h1>
-            <p>{editorArea ? "Organiza tus comidas y compara porciones." : "Consulta tu rutina y guarda lo que hiciste en cada sesión."}</p>
+            <p>{editorArea ? "Consulta tu plan de alimentación y guarda tus ajustes como versiones." : "Consulta tu rutina y guarda lo que hiciste en cada sesión."}</p>
           </div>
           <div className="mari-backup">
             <label className="mari-soft mari-upload">Importar plan o copia<input type="file" accept=".json,application/json" disabled={!data} onChange={(event) => {

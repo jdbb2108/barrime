@@ -156,3 +156,9 @@
   .mari-nutrition-summary { grid-row: auto; }
   .mari-prescription, .mari-exercise > .mari-fields { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+.mari-plan-status { margin: -.4rem 0 .85rem; color: var(--mari-sub); font-size: .9rem; }
+.mari-menu-intro p { margin: .4rem 0 0; color: var(--mari-sub); overflow-wrap: anywhere; }
+.mari-food-summary > span { color: var(--mari-sub); font-variant-numeric: tabular-nums; }
+.mari-current { color: var(--mari-lime); font-size: .85rem; font-weight: 650; }
+.mari-empty > button { margin-top: .65rem; }

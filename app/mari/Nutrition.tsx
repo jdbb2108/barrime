@@ -1,15 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { calories, displayDate, numberOrNull, sumCalories, today, uid, units, upsert, type Food, type Menu, type Workspace } from "./data";
+import { calories, numberOrNull, sumCalories, uid, units, upsert, type Food, type Menu, type PlanVersion, type Workspace } from "./data";
 
-type Update = (update: (data: Workspace) => Workspace, notice: string) => void;
+type Update = (update: (data: Workspace) => Workspace | null, notice: string) => boolean;
 const format = new Intl.NumberFormat("es-CO", { maximumFractionDigits: 0 });
 const steps = { g: 5, ml: 5, porción: 0.5 };
 const newFood = (): Food => ({ id: uid(), name: "", amount: null, unit: "g", reference: 100, kcal: null });
 
 function emptyMenu(): Menu {
-  return { id: uid(), title: "Nuevo plan", note: "", meals: ["Desayuno", "Almuerzo", "Merienda", "Cena"].map((title) => ({ id: uid(), title, foods: [] })) };
+  return { id: uid(), title: "Mi menú", note: "", meals: ["Desayuno", "Almuerzo", "Merienda", "Cena"].map((title) => ({ id: uid(), title, foods: [] })) };
 }
 
 function FoodRow({ food, base, change, remove }: {
@@ -55,12 +55,11 @@ function FoodRow({ food, base, change, remove }: {
   );
 }
 
-function MenuEditor({ base, initial, date, update, select }: {
-  base: Menu; initial: Menu; date: string; update: Update; select: (id: string) => void;
+function MenuEditor({ base, menu, edit }: {
+  base?: Menu; menu: Menu; edit?: (change: (current: Menu) => Menu) => void;
 }) {
-  const [menu, setMenu] = useState(initial);
   const foods = menu.meals.flatMap((meal) => meal.foods);
-  const baseFoods = base.meals.flatMap((meal) => meal.foods);
+  const baseFoods = base?.meals.flatMap((meal) => meal.foods) ?? [];
   const total = sumCalories(foods);
   const comparable = foods.filter((food) => {
     const original = baseFoods.find((item) => item.id === food.id && item.unit === food.unit);
@@ -70,102 +69,163 @@ function MenuEditor({ base, initial, date, update, select }: {
     const original = baseFoods.find((item) => item.id === food.id)!;
     return sum + (calories(food) ?? 0) - (calories(food, original.amount) ?? 0);
   }, 0);
-  const canSave = menu.title.trim() !== "" && foods.length > 0 && foods.every((food) => food.name.trim() !== "");
-  const snapshot = () => ({
-    ...menu,
-    title: menu.title.trim(),
-    meals: menu.meals.map((meal) => ({ ...meal, title: meal.title.trim() || "Comida", foods: meal.foods.map((food) => ({ ...food, name: food.name.trim() })) })),
-  });
-  const dash = total.missing === foods.length && foods.length > 0;
 
   return (
     <div className="mari-layout">
       <div className="mari-stack">
-        <section className="mari-panel mari-menu-head">
-          <label>Nombre del plan<input value={menu.title} maxLength={120} onChange={(event) => setMenu({ ...menu, title: event.target.value })} /></label>
-          <label>Referencia o nota del plan<input value={menu.note} maxLength={500} onChange={(event) => setMenu({ ...menu, note: event.target.value })} /></label>
-        </section>
-        {menu.meals.map((meal) => {
-          const mealTotal = sumCalories(meal.foods);
-          return (
-          <section className="mari-panel" key={meal.id}>
-            <div className="mari-section-title">
-              <h2><input aria-label="Nombre de la comida" value={meal.title} maxLength={100} onChange={(event) => setMenu({ ...menu, meals: upsert(menu.meals, { ...meal, title: event.target.value }) })} /></h2>
-              <span>{mealTotal.missing === meal.foods.length
-                ? "Sin calorías calculadas"
-                : format.format(mealTotal.known) + (mealTotal.missing ? " kcal · parcial" : " kcal estimadas")}</span>
-            </div>
-            <ul className="mari-items">
-              {meal.foods.map((food) => (
-                <FoodRow key={food.id} food={food} base={baseFoods.find((item) => item.id === food.id)}
-                  change={(patch) => setMenu((current) => ({ ...current, meals: current.meals.map((item) => item.id === meal.id
-                    ? { ...item, foods: item.foods.map((entry) => entry.id === food.id ? { ...entry, ...patch } : entry) } : item) }))}
-                  remove={() => setMenu((current) => ({ ...current, meals: current.meals.map((item) => item.id === meal.id
-                    ? { ...item, foods: item.foods.filter((entry) => entry.id !== food.id) } : item) }))} />
-              ))}
-            </ul>
-            <button className="mari-soft" type="button" disabled={meal.foods.length >= 60} onClick={() => setMenu({ ...menu, meals: upsert(menu.meals, { ...meal, foods: [...meal.foods, newFood()] }) })}>Agregar alimento</button>
-            {meal.foods.length === 0 && <button className="mari-link-button" type="button" onClick={() => setMenu({ ...menu, meals: menu.meals.filter((item) => item.id !== meal.id) })}>Quitar comida</button>}
+        {edit ? (
+          <section className="mari-panel mari-menu-head">
+            <label>Nombre del menú<input value={menu.title} maxLength={120} onChange={(event) => {
+              const title = event.target.value;
+              edit((current) => ({ ...current, title }));
+            }} /></label>
+            <label>Nota o referencia<input value={menu.note} maxLength={500} onChange={(event) => {
+              const note = event.target.value;
+              edit((current) => ({ ...current, note }));
+            }} /></label>
           </section>
+        ) : (
+          <section className="mari-panel mari-menu-intro">
+            <h2>{menu.title}</h2>
+            {menu.note && <p>{menu.note}</p>}
+          </section>
+        )}
+        {menu.meals.map((meal) => {
+          const subtotal = sumCalories(meal.foods);
+          return (
+            <section className="mari-panel" key={meal.id}>
+              <div className="mari-section-title">
+                <h2>{edit
+                  ? <input aria-label="Nombre de la comida" value={meal.title} maxLength={100} onChange={(event) => {
+                      const title = event.target.value;
+                      edit((current) => ({ ...current, meals: upsert(current.meals, { ...meal, title }) }));
+                    }} />
+                  : meal.title}</h2>
+                {subtotal.missing < meal.foods.length && <span>{format.format(subtotal.known)} kcal{subtotal.missing ? " · parcial" : " estimadas"}</span>}
+              </div>
+              <ul className="mari-items">
+                {meal.foods.map((food) => edit
+                  ? <FoodRow key={food.id} food={food} base={baseFoods.find((item) => item.id === food.id)}
+                      change={(patch) => edit((current) => ({ ...current, meals: current.meals.map((item) => item.id === meal.id
+                        ? { ...item, foods: item.foods.map((entry) => entry.id === food.id ? { ...entry, ...patch } : entry) } : item) }))}
+                      remove={() => edit((current) => ({ ...current, meals: current.meals.map((item) => item.id === meal.id
+                        ? { ...item, foods: item.foods.filter((entry) => entry.id !== food.id) } : item) }))} />
+                  : <li key={food.id} className="mari-food-summary">
+                      <strong>{food.name}</strong>
+                      <span>{food.amount !== null ? food.amount + " " + food.unit : "Sin cantidad indicada"}</span>
+                    </li>)}
+              </ul>
+              {edit && <>
+                <button className="mari-soft" type="button" disabled={meal.foods.length >= 60} onClick={() =>
+                  edit((current) => ({ ...current, meals: upsert(current.meals, { ...meal, foods: [...meal.foods, newFood()] }) }))
+                }>Agregar alimento</button>
+                {meal.foods.length === 0 && <button className="mari-link-button" type="button" onClick={() =>
+                  edit((current) => ({ ...current, meals: current.meals.filter((item) => item.id !== meal.id) }))
+                }>Quitar comida</button>}
+              </>}
+            </section>
           );
         })}
-        <button className="mari-soft mari-add" type="button" disabled={menu.meals.length >= 16} onClick={() => setMenu({ ...menu, meals: [...menu.meals, { id: uid(), title: "Comida", foods: [] }] })}>Agregar comida</button>
+        {edit && <button className="mari-soft mari-add" type="button" disabled={menu.meals.length >= 16} onClick={() =>
+          edit((current) => ({ ...current, meals: [...current.meals, { id: uid(), title: "Comida", foods: [] }] }))
+        }>Agregar comida</button>}
       </div>
       <aside className="mari-panel mari-summary mari-nutrition-summary">
-        <h2>Calculadora</h2>
-        <output className="mari-tally">{dash ? "—" : format.format(total.known)} <small>kcal</small></output>
-        <p>{total.missing ? "Total parcial · " + total.missing + (total.missing === 1 ? " alimento sin datos." : " alimentos sin datos.") : "Total estimado del registro."}</p>
-        {comparable.length > 0 && <p className="mari-delta">Cambio de porciones con datos <strong>{change > 0 ? "+" : change < 0 ? "−" : ""}{format.format(Math.abs(change))} kcal</strong></p>}
-        <p className="mari-help">Ingresa las kcal y el tamaño de la porción que indica la etiqueta. Usa la misma unidad para la etiqueta y la cantidad. Si ajustas el plan base, revísalo con tu nutricionista.</p>
-        <p className="mari-help">Fecha del registro · {displayDate(date)}</p>
-        <button className="mari-primary" type="button" disabled={!canSave} onClick={() => {
-          const value = snapshot();
-          update((data) => ({ ...data, meals: upsert(data.meals, { id: date + ":" + value.id, date, menu: value }) }), "Registro guardado.");
-        }}>Guardar registro</button>
-        <button className="mari-soft" type="button" disabled={!canSave} onClick={() => {
-          const value = snapshot();
-          update((data) => ({ ...data, menus: upsert(data.menus, value) }), "Plantilla actualizada.");
-          select(value.id);
-        }}>Actualizar plantilla</button>
+        <h2>Calorías del menú</h2>
+        <output className="mari-tally">{total.missing === foods.length ? "—" : format.format(total.known)} <small>kcal</small></output>
+        <p>{total.missing ? "Total parcial · " + total.missing + (total.missing === 1 ? " alimento sin datos." : " alimentos sin datos.") : foods.length ? "Total estimado." : "Agrega alimentos para calcular el total."}</p>
+        {edit && comparable.length > 0 && <p className="mari-delta">Cambio en las porciones comparables <strong>{change > 0 ? "+" : change < 0 ? "−" : ""}{format.format(Math.abs(change))} kcal</strong></p>}
+        {edit && <p className="mari-help">Para calcular un alimento, ingresa las kcal y la cantidad de referencia de la etiqueta en la misma unidad que la porción.</p>}
       </aside>
     </div>
   );
 }
 
+type Draft = { baseKey: string; menus: Menu[] };
+
 export default function Nutrition({ data, update }: { data: Workspace; update: Update }) {
   const [selection, setSelection] = useState("");
-  const [date, setDate] = useState(today);
-  const base = data.menus.find((menu) => menu.id === selection) ?? data.menus[0];
-  const saved = data.meals.find((item) => item.id === date + ":" + base?.id);
-  const history = [...data.meals].sort((a, b) => b.date.localeCompare(a.date));
-  function create() {
-    const menu = emptyMenu();
-    update((current) => ({ ...current, menus: [...current.menus, menu] }), "Plantilla creada.");
-    setSelection(menu.id);
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const [versionTitle, setVersionTitle] = useState("");
+  const menus = draft?.menus ?? data.menus;
+  const menu = menus.find((item) => item.id === selection) ?? menus[0];
+  const key = JSON.stringify(data.menus);
+  const versions = data.planVersions ?? [];
+  const active = [...versions].reverse().find((entry) => JSON.stringify(entry.menus) === key);
+  const changed = draft && JSON.stringify(draft.menus) !== draft.baseKey;
+  const valid = menus.length > 0 && menus.every((item) =>
+    item.title.trim() && item.meals.some((meal) => meal.foods.length > 0) &&
+    item.meals.every((meal) => meal.foods.every((food) => food.name.trim()))
+  );
+
+  function commitVersion(nextMenus: Menu[], title: string, sourceKey: string, restored = false) {
+    const savedAt = new Date().toISOString();
+    const next: PlanVersion = { id: uid(), title, savedAt, menus: nextMenus };
+    return update((current) => {
+      if (JSON.stringify(current.menus) !== sourceKey) return null;
+      const previous = current.planVersions ?? [];
+      const initial = previous.length === 0 && current.menus.length > 0
+        ? [{ id: uid(), title: "Plan inicial", savedAt, menus: current.menus }]
+        : previous;
+      return { ...current, menus: nextMenus, planVersions: [...initial, next] };
+    }, restored ? "Versión restaurada como plan vigente." : "Versión guardada. Este es tu plan vigente.");
   }
+
+  function save() {
+    if (!draft || !valid || !changed) return;
+    const snapshot = draft.menus.map((item) => ({
+      ...item,
+      title: item.title.trim(),
+      meals: item.meals.map((meal) => ({
+        ...meal, title: meal.title.trim() || "Comida",
+        foods: meal.foods.map((food) => ({ ...food, name: food.name.trim() })),
+      })),
+    }));
+    const number = versions.length + (data.menus.length > 0 && versions.length === 0 ? 2 : 1);
+    if (commitVersion(snapshot, versionTitle.trim() || "Versión " + number, draft.baseKey)) {
+      setDraft(null);
+      setVersionTitle("");
+    }
+  }
+
   return (
     <>
       <div className="mari-controls">
-        <label>Plan<select value={base?.id ?? ""} onChange={(event) => setSelection(event.target.value)} disabled={!base}>
-          {!base && <option value="">Sin planes</option>}
-          {data.menus.map((menu) => <option key={menu.id} value={menu.id}>{menu.title}</option>)}
-        </select></label>
-        <label>Fecha<input type="date" value={date} onChange={(event) => { if (event.target.value) setDate(event.target.value); }} /></label>
-        <button className="mari-soft" type="button" disabled={data.menus.length >= 80} onClick={create}>Nuevo plan</button>
+        {menus.length > 1 && <label>Menú del plan<select value={menu.id} onChange={(event) => setSelection(event.target.value)}>
+          {menus.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
+        </select></label>}
+        {draft ? <>
+          <label>Nombre de la versión (opcional)<input value={versionTitle} maxLength={100} onChange={(event) => setVersionTitle(event.target.value)} /></label>
+          <button className="mari-primary" type="button" disabled={!valid || !changed} onClick={save}>Guardar versión</button>
+          <button className="mari-soft" type="button" onClick={() => { setDraft(null); setVersionTitle(""); }}>Cancelar edición</button>
+        </> : menu && <button className="mari-primary" type="button" onClick={() => setDraft({ baseKey: key, menus: data.menus })}>Editar plan</button>}
       </div>
-      {base
-        ? <MenuEditor key={base.id + ":" + date} base={base} initial={saved?.menu ?? base} date={date} update={update} select={setSelection} />
-        : <div className="mari-panel mari-empty"><h2>Organiza tus comidas</h2><p>Importa tu plan o crea una plantilla para empezar.</p></div>}
-      <section className="mari-panel mari-history">
-        <h2>Historial de alimentación</h2>
-        {history.length === 0 ? <p>Aquí aparecerán tus registros por fecha.</p> : <ul className="mari-items">
-          {history.map((entry) => {
-            const total = sumCalories(entry.menu.meals.flatMap((meal) => meal.foods));
-            return <li key={entry.id}><div><strong>{entry.menu.title}</strong><small>{displayDate(entry.date)} · {format.format(total.known)} kcal {total.missing ? "calculadas (parcial)" : "estimadas"}</small></div>
-              <button type="button" className="mari-soft" onClick={() => { setSelection(entry.menu.id); setDate(entry.date); }}>Abrir registro</button></li>;
-          })}
-        </ul>}
-      </section>
+      {draft && <p className="mari-plan-status">{!valid ? "Completa el nombre de los alimentos y deja al menos uno en cada menú para guardar." : changed ? "Cambios sin guardar." : "Editando el plan vigente."}</p>}
+      {menu ? <MenuEditor key={menu.id} base={data.menus.find((item) => item.id === menu.id)} menu={menu} edit={draft
+        ? (change) => setDraft((previous) => previous && ({ ...previous, menus: previous.menus.map((item) => item.id === menu.id ? change(item) : item) }))
+        : undefined} /> : (
+        <div className="mari-panel mari-empty">
+          <h2>Tu plan de alimentación</h2>
+          <p>Importa tu plan una vez para consultarlo aquí o crea uno desde cero.</p>
+          <button className="mari-primary" type="button" onClick={() => setDraft({ baseKey: key, menus: [emptyMenu()] })}>Crear mi plan</button>
+        </div>
+      )}
+      {menu && <section className="mari-panel mari-history">
+        <h2>Versiones del plan</h2>
+        {versions.length === 0 ? <p>El plan actual se conservará cuando guardes tu primera edición.</p> : (
+          <ul className="mari-items">
+            {[...versions].reverse().map((version) => (
+              <li key={version.id}>
+                <div><strong>{version.title}</strong><small>{new Date(version.savedAt).toLocaleString("es-CO", { dateStyle: "medium", timeStyle: "short" })}</small></div>
+                {version.id === active?.id ? <span className="mari-current">Vigente</span> :
+                  <button className="mari-soft" type="button" disabled={!!draft} onClick={() =>
+                    commitVersion(version.menus, ("Restaurada · " + version.title).slice(0, 120), key, true)
+                  }>Restaurar como vigente</button>}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>}
     </>
   );
 }

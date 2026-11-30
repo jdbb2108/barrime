@@ -14,9 +14,11 @@ export type Routine = { id: string; title: string; note: string; exercises: Exer
 export type Result = { id: string; sets: string; reps: string; load: string; rir: string; done: boolean };
 export type MealDay = { id: string; date: string; menu: Menu };
 export type Session = { id: string; date: string; routine: Routine; results: Result[]; note: string };
+export type PlanVersion = { id: string; title: string; savedAt: string; menus: Menu[] };
 export type Workspace = {
   version: 1;
   menus: Menu[];
+  planVersions?: PlanVersion[];
   routines: Routine[];
   meals: MealDay[];
   sessions: Session[];
@@ -108,10 +110,16 @@ function session(v: unknown): v is Session {
   return dict(v) && str(v.id) && dateString(v.date) && routine(v.routine) && list(v.results, result, 60) && str(v.note);
 }
 
+function planVersion(v: unknown): v is PlanVersion {
+  return dict(v) && str(v.id) && str(v.title) && str(v.savedAt) &&
+    Number.isFinite(Date.parse(v.savedAt)) && list(v.menus, menu, 80);
+}
+
 export function parseWorkspace(raw: string): Workspace | null {
   try {
     const value: unknown = JSON.parse(raw);
     return dict(value) && value.version === 1 && list(value.menus, menu, 80) &&
+      (value.planVersions === undefined || list(value.planVersions, planVersion, 200)) &&
       list(value.routines, routine, 80) && list(value.meals, mealDay, 3000) && list(value.sessions, session, 3000)
       ? value as Workspace : null;
   } catch {
@@ -132,6 +140,7 @@ export function mergeWorkspace(current: Workspace, incoming: Workspace): Workspa
   return {
     version: 1,
     menus: mergeById(current.menus, incoming.menus),
+    planVersions: mergeById(current.planVersions ?? [], incoming.planVersions ?? []),
     routines: mergeById(current.routines, incoming.routines),
     meals: mergeById(current.meals, incoming.meals),
     sessions: mergeById(current.sessions, incoming.sessions),
