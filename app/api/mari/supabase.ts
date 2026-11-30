@@ -13,8 +13,13 @@ const cookieOptions = {
 };
 
 export function config(): Config | null {
-  const url = process.env.MARI_SUPABASE_URL?.trim().replace(/\/$/, "");
-  const key = process.env.MARI_SUPABASE_PUBLISHABLE_KEY?.trim();
+  return validatedConfig(process.env.MARI_SUPABASE_URL, process.env.MARI_SUPABASE_PUBLISHABLE_KEY)
+    ?? validatedConfig(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
+}
+
+function validatedConfig(projectUrl?: string, publishableKey?: string): Config | null {
+  const url = projectUrl?.trim().replace(/\/$/, "");
+  const key = publishableKey?.trim();
   return url && /^https:\/\/[a-z0-9.-]+$/i.test(url) && key ? { url, key } : null;
 }
 
