@@ -145,10 +145,13 @@ function MenuEditor({ base, menu, edit }: {
             {menu.note && <p>{menu.note}</p>}
           </section>
         )}
-        {menu.meals.map((meal) => {
+        {menu.meals.length > 1 && !edit && <nav className="mari-meal-nav" aria-label="Comidas del menú">
+          {menu.meals.map((meal, index) => <a className="mari-soft" key={meal.id} href={"#mari-meal-" + index}>{meal.title || "Comida"}</a>)}
+        </nav>}
+        {menu.meals.map((meal, index) => {
           const subtotal = sumCalories(meal.foods);
           return (
-            <section className="mari-panel" key={meal.id}>
+            <section id={"mari-meal-" + index} className="mari-panel mari-meal" key={meal.id}>
               <div className="mari-section-title">
                 <h2>{edit
                   ? <input aria-label="Nombre de la comida" value={meal.title} maxLength={100} onChange={(event) => {
@@ -256,7 +259,7 @@ export default function Nutrition({ data, update }: { data: Workspace; update: U
 
   return (
     <>
-      <div className="mari-controls">
+      <div className="mari-controls mari-editor-toolbar">
         {menus.length > 1 && <label>Menú del plan<select value={menu.id} onChange={(event) => { setSelection(event.target.value); setPendingDelete(null); }}>
           {menus.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
         </select></label>}
@@ -285,11 +288,11 @@ export default function Nutrition({ data, update }: { data: Workspace; update: U
         : undefined} /> : (
         <div className="mari-panel mari-empty">
           <h2>Tu plan de alimentación</h2>
-          <p>Importa tu plan una vez para consultarlo aquí o crea uno desde cero.</p>
+          <p>Trae tu plan desde Datos y copias o crea uno desde cero.</p>
           <button className="mari-primary" type="button" onClick={() => setDraft({ baseKey: key, menus: [emptyMenu()] })}>Crear mi plan</button>
         </div>
       )}
-      {(menu || versions.length > 0) && <section className="mari-panel mari-history">
+      {(menu || versions.length > 0) && <section id="mari-history" className="mari-panel mari-history">
         <h2>Versiones del plan</h2>
         {versions.length === 0 ? <p>El plan actual se conservará cuando guardes tu primera edición.</p> : (
           <ul className="mari-items">

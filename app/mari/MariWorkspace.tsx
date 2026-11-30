@@ -1,6 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
+import nutritionCover from "./nutricion/portada.png";
+import trainingCover from "./ejercicio/portada.png";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Nutrition from "./Nutrition";
 import Training from "./Training";
@@ -280,50 +283,68 @@ export default function MariWorkspace({ area }: { area: Area }) {
     setNotice("Copia descargada.");
   }
 
+  const canOpen = !!data && (mode === "cloud" || mode === "local");
+  const hasHistory = !!data && (editorArea ? data.menus.length > 0 || !!data.planVersions?.length : data.sessions.length > 0);
+  const showSignin = mode === "signin" || needsSignin;
+
   return (
-    <main className="mari-site">
+    <main className="mari-site" data-area={area}>
       <div className="mari-shell">
         <header className="mari-header">
-          <span className="mari-wordmark">Mari</span>
+          <span className="mari-wordmark"><span aria-hidden="true">✦</span> Mari</span>
           <nav aria-label="Cuaderno de Mari">
             <Link href="/mari/nutricion" aria-current={editorArea ? "page" : undefined}>Nutrición</Link>
             <Link href="/mari/ejercicio" aria-current={!editorArea ? "page" : undefined}>Ejercicio</Link>
             <Link href="/mari/bitacora">Bitácora</Link>
           </nav>
         </header>
-        <div className="mari-hero">
-          <div>
-            <h1>{editorArea ? "Nutrición" : "Ejercicio"}</h1>
-            <p>{editorArea ? "Consulta tu plan de alimentación y guarda tus ajustes como versiones." : "Consulta tu rutina y guarda lo que hiciste en cada sesión."}</p>
+        <section className="mari-hero" aria-labelledby="mari-title">
+          <Image className="mari-hero-image" src={editorArea ? nutritionCover : trainingCover} alt="" fill priority sizes="(max-width: 76rem) 100vw, 72rem" />
+          <div className="mari-hero-copy">
+            <h1 id="mari-title">{editorArea ? "Nutrición" : "Ejercicio"}</h1>
+            <p>{editorArea ? "Tu plan de alimentación, porciones y calorías en un solo lugar." : "Consulta tu rutina, registra cómo te fue y vuelve a tus sesiones anteriores."}</p>
+            <div className="mari-hero-actions">
+              {showSignin ? <a className="mari-primary" href="#mari-signin">Iniciar sesión <span aria-hidden="true">↓</span></a> : canOpen && <>
+                <a className="mari-primary" href="#mari-content">{editorArea ? "Ver mi plan" : "Ver mi rutina"} <span aria-hidden="true">↓</span></a>
+                {hasHistory && <a className="mari-hero-link" href="#mari-history">{editorArea ? "Versiones del plan" : "Historial de sesiones"}</a>}
+              </>}
+            </div>
           </div>
-          {data && (mode === "cloud" || mode === "local") && <div className="mari-backup">
-            <label className="mari-soft mari-upload">Importar plan o copia<input type="file" accept=".json,application/json" disabled={busy || needsSignin} onChange={(event) => {
-              const file = event.target.files?.[0];
-              event.target.value = "";
-              if (file) void importFile(file);
-            }} /></label>
-            <button className="mari-soft" type="button" onClick={exportFile}>Exportar copia</button>
-          </div>}
-        </div>
-        <div className="mari-storage">
-          {mode === "local" && <p>Los cambios se guardan en este navegador. El guardado en línea está pendiente de activación.</p>}
-          {mode === "cloud" && <p>Los cambios guardados se pueden abrir desde otros dispositivos con tu cuenta.</p>}
-          {mode === "cloud" && <div className="mari-backup">
-            <button className="mari-soft" type="button" disabled={busy || needsSignin} onClick={refresh}>Actualizar</button>
-            {hasLocal && <button className="mari-soft" type="button" disabled={busy || needsSignin} onClick={migrateLocal}>Subir datos de este navegador</button>}
-            <button className="mari-soft" type="button" disabled={busy} onClick={signOut}>Cerrar sesión</button>
-          </div>}
-          <p role="status">{notice}</p>
-        </div>
-        {(mode === "signin" || needsSignin) && <form className="mari-panel mari-controls" onSubmit={signIn}>
+        </section>
+        {canOpen && <div className="mari-storage">
+          <div className="mari-storage-main">
+            <p><span className="mari-storage-dot" aria-hidden="true" />{mode === "cloud" ? "Cuaderno en línea" : "Guardado en este navegador"}</p>
+            <div className="mari-backup">
+              {mode === "cloud" && hasLocal && <button className="mari-soft" type="button" disabled={busy || needsSignin} onClick={migrateLocal}>Subir datos de este navegador</button>}
+              <details className="mari-settings">
+                <summary className="mari-soft">Datos y copias</summary>
+                <div className="mari-settings-menu">
+                  <label className="mari-soft mari-upload">Importar plan o copia<input type="file" accept=".json,application/json" disabled={busy || needsSignin} onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    event.target.value = "";
+                    if (file) void importFile(file);
+                  }} /></label>
+                  <button className="mari-soft" type="button" onClick={exportFile}>Exportar copia</button>
+                  {mode === "cloud" && <>
+                    <button className="mari-soft" type="button" disabled={busy || needsSignin} onClick={refresh}>Actualizar datos</button>
+                    <button className="mari-soft" type="button" disabled={busy} onClick={signOut}>Cerrar sesión</button>
+                  </>}
+                </div>
+              </details>
+            </div>
+          </div>
+        </div>}
+        <p className="mari-notice" role="status">{notice}</p>
+        {showSignin && <form id="mari-signin" className="mari-panel mari-signin" onSubmit={signIn}>
+          <h2>Entra a tu cuaderno</h2>
           <label>Correo electrónico<input type="email" name="email" autoComplete="username" required maxLength={254} /></label>
           <label>Contraseña<input type="password" name="password" autoComplete="current-password" required maxLength={256} /></label>
           <button className="mari-primary" type="submit" disabled={busy}>Iniciar sesión</button>
         </form>}
-        {mode === "unavailable" && <button className="mari-soft" type="button" onClick={() => { setMode("loading"); void loadWorkspace(); }}>Reintentar</button>}
-        {mode === "loading" && <p>Cargando tu cuaderno...</p>}
+        {mode === "unavailable" && <button className="mari-soft mari-retry" type="button" onClick={() => { setMode("loading"); void loadWorkspace(); }}>Reintentar</button>}
+        {mode === "loading" && <p className="mari-notice">Cargando tu cuaderno…</p>}
         {data && (mode === "local" || mode === "cloud") && (
-          <fieldset disabled={busy || needsSignin} style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>
+          <fieldset id="mari-content" className="mari-content" disabled={busy || needsSignin}>
             {editorArea ? <Nutrition data={data} update={update} /> : <Training data={data} update={update} />}
           </fieldset>
         )}

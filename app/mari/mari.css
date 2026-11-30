@@ -1,19 +1,23 @@
 .mari-site {
-  --mari-bg: #101810;
-  --mari-panel: #192619;
-  --mari-field: #111c13;
-  --mari-ink: #f5f0e2;
-  --mari-sub: #becbb4;
-  --mari-lime: #d8e8a7;
-  --mari-line: #4b5b43;
+  --mari-bg: #f4ede3;
+  --mari-panel: #fffaf3;
+  --mari-field: #fcf6ec;
+  --mari-ink: #2e251e;
+  --mari-sub: #635247;
+  --mari-accent: #794631;
+  --mari-accent-ink: #fff9ef;
+  --mari-line: #d8cabc;
+  --mari-tint: #efe1d4;
+  --mari-control-line: #a99585;
+  --mari-danger: #943d30;
   min-height: 100svh;
   color: var(--mari-ink);
-  background: radial-gradient(ellipse at 73% 0, #293926 0, transparent 44rem), var(--mari-bg);
+  background: var(--mari-bg);
   font: 400 1rem/1.55 system-ui, sans-serif;
-  color-scheme: dark;
+  color-scheme: light;
 }
 .mari-site :focus-visible, .mari-upload:focus-within {
-  outline: 2px solid var(--mari-lime);
+  outline: 2px solid var(--mari-accent);
   outline-offset: 3px;
 }
 .mari-shell { width: min(100% - 2rem, 72rem); margin: 0 auto; padding-bottom: 3rem; }
@@ -25,7 +29,7 @@
   border-bottom: 1px solid var(--mari-line);
   padding: 1rem 0;
 }
-.mari-wordmark { color: var(--mari-lime); font: italic 2rem/1 Georgia, serif; }
+.mari-wordmark { color: var(--mari-ink); font: 400 1.7rem/1 Georgia, serif; }
 .mari-header nav { display: flex; gap: .35rem; flex-wrap: wrap; }
 .mari-header a {
   display: inline-flex;
@@ -37,15 +41,9 @@
   font-size: .9rem;
   text-decoration: none;
 }
-.mari-header a[aria-current] { color: #172011; background: var(--mari-lime); font-weight: 700; }
-.mari-hero { display: grid; gap: 1rem; padding: 1.8rem 0 .9rem; }
-.mari-hero h1 { margin: 0 0 .3rem; font: 400 clamp(2.6rem, 7vw, 5rem)/1.04 Georgia, serif; letter-spacing: -.05em; }
-.mari-hero p, .mari-summary p, .mari-empty p, .mari-history p { color: var(--mari-sub); margin: .25rem 0; text-wrap: pretty; }
+.mari-header a[aria-current] { color: var(--mari-accent-ink); background: var(--mari-accent); font-weight: 700; }
+.mari-summary p, .mari-empty p, .mari-history p { color: var(--mari-sub); margin: .25rem 0; text-wrap: pretty; }
 .mari-backup { display: flex; align-items: flex-end; flex-wrap: wrap; gap: .5rem; }
-.mari-storage { display: grid; gap: .25rem; padding: .6rem .85rem; border-left: 2px solid var(--mari-lime); background: #263521; }
-.mari-storage p { margin: 0; color: var(--mari-sub); font-size: .86rem; }
-.mari-storage p[role="status"]:empty { display: none; }
-.mari-storage p[role="status"] { color: var(--mari-lime); }
 .mari-controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .65rem; margin: 1.2rem 0; }
 .mari-controls > label { flex: 1 1 10rem; }
 .mari-controls > button { flex: 0 0 auto; }
@@ -56,7 +54,7 @@
   border-radius: 1rem;
   background: var(--mari-panel);
 }
-.mari-panel h2 { font-size: 1.16rem; font-weight: 650; line-height: 1.25; margin: 0; text-wrap: balance; }
+.mari-panel h2 { font: 400 clamp(1.35rem, 3vw, 1.8rem)/1.2 Georgia, serif; line-height: 1.25; margin: 0; text-wrap: balance; }
 .mari-panel small { display: block; color: var(--mari-sub); font-size: .82rem; }
 .mari-panel input:not([type="checkbox"]), .mari-panel textarea, .mari-panel select, .mari-controls input, .mari-controls select {
   min-width: 0;
@@ -65,8 +63,8 @@
   padding: .55rem .6rem;
   color: var(--mari-ink);
   background: var(--mari-field);
-  border: 1px solid var(--mari-line);
-  border-radius: .45rem;
+  border: 1px solid var(--mari-control-line);
+  border-radius: .55rem;
   font: inherit;
   font-size: 1rem;
 }
@@ -88,14 +86,14 @@
   text-align: center;
   cursor: pointer;
 }
-.mari-primary { background: var(--mari-lime); color: #172011; border-color: var(--mari-lime); }
-.mari-soft:hover:not(:disabled), .mari-upload:hover { background: #31452c; }
-.mari-primary:hover:not(:disabled) { background: #e6f0c6; }
+.mari-primary { background: var(--mari-accent); color: var(--mari-accent-ink); border-color: var(--mari-accent); }
+.mari-soft:hover:not(:disabled), .mari-upload:hover { background: var(--mari-tint); }
+.mari-primary:hover:not(:disabled) { filter: brightness(.9); }
 .mari-site button:disabled { opacity: .5; cursor: default; }
-.mari-link-button { padding-inline: .4rem; border: 0; color: #f3c7ae; }
+.mari-link-button { padding-inline: .4rem; border: 0; color: var(--mari-danger); }
 .mari-upload { position: relative; }
 .mari-upload input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
-.mari-layout { display: grid; gap: .8rem; align-items: start; }
+.mari-layout { display: grid; gap: clamp(.85rem, 2vw, 1.4rem); align-items: start; }
 .mari-stack { display: grid; gap: .8rem; min-width: 0; }
 .mari-menu-head, .mari-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
 .mari-section-title, .mari-food-summary {
@@ -117,7 +115,7 @@
   min-height: 2.75rem;
   border: 1px solid var(--mari-line);
   border-radius: .45rem;
-  color: var(--mari-lime);
+  color: var(--mari-accent);
   background: var(--mari-field);
   font-size: 1.12rem;
   cursor: pointer;
@@ -125,18 +123,18 @@
 .mari-stepper input { text-align: right; font-variant-numeric: tabular-nums; }
 .mari-stepper span { font-size: .85rem; color: var(--mari-sub); }
 .mari-food-details { padding-top: .25rem; }
-.mari-food-details summary { padding: .45rem 0; color: var(--mari-lime); cursor: pointer; font-size: .86rem; width: fit-content; }
+.mari-food-details summary { padding: .45rem 0; color: var(--mari-accent); cursor: pointer; font-size: .86rem; width: fit-content; }
 .mari-food-details[open] { padding-bottom: .25rem; }
 .mari-add { border-style: dashed; }
 .mari-summary { display: grid; gap: .6rem; }
 .mari-nutrition-summary { grid-row: 1; }
-.mari-tally { display: block; color: var(--mari-lime); font: 400 2.85rem/1 Georgia, serif; font-variant-numeric: tabular-nums; }
+.mari-tally { display: block; color: var(--mari-accent); font: 400 2.85rem/1 Georgia, serif; font-variant-numeric: tabular-nums; }
 .mari-tally small { display: inline; color: inherit; font: inherit; font-size: .42em; }
 .mari-summary .mari-help { font-size: .87rem; }
 .mari-delta { border-block: 1px solid var(--mari-line); padding: .65rem 0; }
-.mari-delta strong { color: var(--mari-lime); display: block; }
-.mari-check { display: inline-flex; align-items: center; gap: .35rem; min-height: 2.75rem; color: var(--mari-lime); cursor: pointer; }
-.mari-check input { accent-color: var(--mari-lime); width: 1.1rem; height: 1.1rem; }
+.mari-delta strong { color: var(--mari-accent); display: block; }
+.mari-check { display: inline-flex; align-items: center; gap: .35rem; min-height: 2.75rem; color: var(--mari-accent); cursor: pointer; }
+.mari-check input { accent-color: var(--mari-accent); width: 1.1rem; height: 1.1rem; }
 .mari-prescription { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; margin: .6rem 0 .85rem; }
 .mari-prescription div { padding: .4rem .5rem; border-radius: .4rem; background: var(--mari-field); }
 .mari-prescription dt { color: var(--mari-sub); font-size: .78rem; }
@@ -150,7 +148,6 @@
 }
 @media (min-width: 46rem) {
   .mari-shell { width: min(100% - 3rem, 72rem); }
-  .mari-hero { grid-template-columns: minmax(0, 1fr) auto; }
   .mari-layout { grid-template-columns: minmax(0, 1fr) minmax(15rem, 20rem); }
   .mari-summary { position: sticky; top: 1rem; }
   .mari-nutrition-summary { grid-row: auto; }
@@ -160,7 +157,103 @@
 .mari-plan-status { margin: -.4rem 0 .85rem; color: var(--mari-sub); font-size: .9rem; }
 .mari-menu-intro p { margin: .4rem 0 0; color: var(--mari-sub); overflow-wrap: anywhere; }
 .mari-food-summary > span { color: var(--mari-sub); font-variant-numeric: tabular-nums; }
-.mari-current { color: var(--mari-lime); font-size: .85rem; font-weight: 650; }
+.mari-current { color: var(--mari-accent); font-size: .85rem; font-weight: 650; }
 .mari-empty > button { margin-top: .65rem; }
 
-.mari-summary a { color: var(--mari-lime); text-decoration: underline; text-underline-offset: .16em; }
+.mari-summary a { color: var(--mari-accent); text-decoration: underline; text-underline-offset: .16em; }
+
+.mari-site[data-area="ejercicio"] {
+  --mari-bg: #eef0ef;
+  --mari-panel: #fbfcfa;
+  --mari-field: #f0f3f4;
+  --mari-ink: #202d38;
+  --mari-sub: #485967;
+  --mari-accent: #274864;
+  --mari-line: #ccd5d9;
+  --mari-tint: #e3edf1;
+  --mari-control-line: #8495a4;
+}
+.mari-wordmark span { font-size: .85rem; color: var(--mari-accent); vertical-align: .2em; }
+.mari-header { border: 0; }
+.mari-header nav { background: var(--mari-panel); padding: .18rem; border: 1px solid var(--mari-line); border-radius: 999px; gap: .15rem; }
+.mari-header a:hover:not([aria-current]) { background: var(--mari-tint); }
+.mari-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  align-items: end;
+  min-height: clamp(20rem, 42vw, 29rem);
+  padding: clamp(1.25rem, 5vw, 3.75rem);
+  border-radius: clamp(1rem, 2.5vw, 1.8rem);
+  background: #312921;
+  color: #fff7ec;
+}
+.mari-hero-image { z-index: -2; object-fit: cover; object-position: center 53%; }
+.mari-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, #1a1716e8, #1a171674 52%, #1a171600 82%), linear-gradient(0deg, #1a1716ae, #1a171600 65%);
+}
+.mari-hero h1 {
+  margin: 0 0 .65rem;
+  font: 400 clamp(3.45rem, 10vw, 7.5rem)/.9 Georgia, serif;
+  letter-spacing: -.065em;
+}
+.mari-hero p { max-width: 37ch; margin: 0; color: #fff0dc; font-size: clamp(.97rem, 2.1vw, 1.15rem); text-wrap: pretty; }
+.mari-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+.mari-hero-actions:not(:empty) { margin-top: 1.15rem; }
+.mari-hero .mari-primary { display: inline-flex; gap: .55rem; background: #f5e1c8; color: #2c231b; border-color: transparent; border-radius: 999px; text-decoration: none; padding-inline: .95rem; }
+.mari-hero-link { color: #fff8ee; min-height: 2.75rem; display: inline-flex; align-items: center; font-size: .88rem; font-weight: 650; text-decoration: underline; text-underline-offset: .25em; }
+.mari-hero :focus-visible { outline-color: #ffdda8; }
+.mari-storage { margin-top: .95rem; padding: .45rem .65rem; background: var(--mari-panel); border: 1px solid var(--mari-line); border-radius: .85rem; }
+.mari-storage-main { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .4rem; }
+.mari-storage-main p { margin: 0; display: flex; align-items: center; gap: .5rem; color: var(--mari-sub); font-size: .86rem; }
+.mari-storage-dot { width: .5rem; height: .5rem; border-radius: 50%; background: var(--mari-accent); }
+.mari-settings { position: relative; }
+.mari-settings summary { list-style: none; }
+.mari-settings summary::-webkit-details-marker { display: none; }
+.mari-settings summary::after { content: ""; width: .45em; height: .45em; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-.12em) rotate(45deg); margin-left: .62rem; }
+.mari-settings[open] summary::after { transform: translateY(.12em) rotate(225deg); }
+.mari-settings-menu { display: grid; gap: .35rem; position: absolute; z-index: 3; right: 0; top: calc(100% + .4rem); min-width: 13rem; border: 1px solid var(--mari-line); border-radius: .8rem; padding: .45rem; background: var(--mari-panel); box-shadow: 0 .8rem 2rem #2b1d201c; }
+.mari-settings-menu > * { justify-content: flex-start; text-align: left; }
+.mari-notice { color: var(--mari-accent); margin: .75rem 0 0; font-size: .9rem; }
+.mari-notice:empty { margin: 0; }
+.mari-content { border: 0; padding: 0; min-width: 0; margin: 1.2rem 0 0; }
+.mari-content, .mari-history, .mari-meal, .mari-signin { scroll-margin-top: 1rem; }
+.mari-signin { width: min(100%, 31rem); display: grid; gap: .85rem; margin: 1.4rem auto 0; }
+.mari-signin button { justify-self: start; }
+.mari-retry { margin-top: .8rem; }
+.mari-editor-toolbar { padding: .7rem; background: var(--mari-tint); border: 1px solid var(--mari-line); border-radius: .85rem; margin: 0 0 1rem; }
+.mari-editor-toolbar:empty { display: none; }
+.mari-menu-intro { background: var(--mari-tint); }
+.mari-meal-nav { display: flex; flex-wrap: wrap; gap: .4rem; }
+.mari-meal-nav a { border-radius: 999px; background: var(--mari-panel); color: var(--mari-accent); text-decoration: none; text-align: left; }
+.mari-meal:target, .mari-history:target { border-color: var(--mari-accent); }
+.mari-meal .mari-section-title > span { font-weight: 650; background: var(--mari-tint); color: var(--mari-accent); padding: .25rem .55rem; border-radius: .42rem; }
+.mari-meal .mari-food-summary strong { color: var(--mari-ink); }
+.mari-summary { background: var(--mari-tint); }
+.mari-tally { font-size: clamp(2.8rem, 6vw, 4.3rem); }
+.mari-routine-intro { background: var(--mari-tint); }
+.mari-routine-progress { display: flex; align-items: center; justify-content: space-between; gap: .4rem; margin-bottom: .5rem; }
+.mari-routine-progress output { color: var(--mari-accent); font-weight: 700; white-space: nowrap; }
+.mari-routine-intro progress { display: block; width: 100%; height: .55rem; accent-color: var(--mari-accent); }
+.mari-exercise[data-done="true"] { border-color: var(--mari-accent); }
+.mari-exercise[data-done="true"] .mari-check { background: var(--mari-tint); }
+.mari-check { padding-inline: .55rem; border-radius: .55rem; }
+.mari-history { margin-top: 1.4rem; }
+@media (max-width: 42rem) {
+  .mari-hero-image { object-position: 68% center; }
+  .mari-hero::after { background: linear-gradient(0deg, #1a1716f0 3%, #1a171683 55%, #1a171619 88%); }
+  .mari-header a { padding-inline: .54rem; font-size: .82rem; }
+  .mari-content { margin-top: .85rem; }
+}
+@media (max-width: 24rem) {
+  .mari-shell { width: calc(100% - 1.25rem); }
+  .mari-header { gap: .35rem; }
+  .mari-wordmark { font-size: 1.42rem; }
+  .mari-header a { padding-inline: .44rem; }
+  .mari-settings-menu { position: static; margin-top: .35rem; }
+}

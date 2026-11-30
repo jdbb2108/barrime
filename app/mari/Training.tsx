@@ -16,10 +16,15 @@ function RoutineEditor({ initial, date, existing, update }: { initial: Routine; 
   const valid = routine.title.trim() !== "" && routine.exercises.length > 0 &&
     routine.exercises.every((exercise) => exercise.name.trim() !== "");
   const active = results.filter((record) => routine.exercises.some((exercise) => exercise.id === record.id));
+  const completed = active.filter((result) => result.done).length;
   const snapshot = () => ({ ...routine, title: routine.title.trim(), exercises: routine.exercises.map((exercise) => ({ ...exercise, name: exercise.name.trim() })) });
   return (
     <div className="mari-layout">
       <div className="mari-stack">
+        <div className="mari-panel mari-routine-intro">
+          <div className="mari-routine-progress"><label htmlFor="mari-progress">Ejercicios completados</label><output>{completed} de {routine.exercises.length}</output></div>
+          <progress id="mari-progress" max={Math.max(routine.exercises.length, 1)} value={completed} />
+        </div>
         <section className="mari-panel mari-menu-head">
           <label>Nombre de la rutina<input value={routine.title} maxLength={120} onChange={(event) => setRoutine({ ...routine, title: event.target.value })} /></label>
           <label>Nota de la rutina<input value={routine.note} maxLength={500} onChange={(event) => setRoutine({ ...routine, note: event.target.value })} /></label>
@@ -29,7 +34,7 @@ function RoutineEditor({ initial, date, existing, update }: { initial: Routine; 
           const change = (patch: Partial<Result>) => setResults((previous) => upsert(previous, { ...result, ...patch }));
           const updateExercise = (patch: Partial<Exercise>) => setRoutine((previous) => ({ ...previous, exercises: upsert(previous.exercises, { ...exercise, ...patch }) }));
           return (
-            <section className="mari-panel mari-exercise" key={exercise.id}>
+            <section className="mari-panel mari-exercise" data-done={result.done} key={exercise.id}>
               <div className="mari-section-title">
                 <h2>{exercise.name || "Nuevo ejercicio"}</h2>
                 <label className="mari-check"><input type="checkbox" checked={result.done} onChange={(event) => change({ done: event.target.checked })} /> Hecho</label>
@@ -55,8 +60,6 @@ function RoutineEditor({ initial, date, existing, update }: { initial: Routine; 
       </div>
       <aside className="mari-panel mari-summary">
         <h2>Tu sesión</h2>
-        <output className="mari-tally">{active.filter((result) => result.done).length}<small> / {routine.exercises.length}</small></output>
-        <p>Ejercicios completados</p>
         <label>Notas de la sesión<textarea rows={4} maxLength={500} value={note} onChange={(event) => setNote(event.target.value)} placeholder="Cómo te sentiste o qué quieres recordar" /></label>
         <p className="mari-help">RIR indica las repeticiones que estimas que te quedaban al terminar una serie.</p>
         <button className="mari-primary" type="button" disabled={!valid} onClick={() => {
@@ -80,7 +83,7 @@ export default function Training({ data, update }: { data: Workspace; update: Up
   const history = [...data.sessions].sort((a, b) => b.date.localeCompare(a.date));
   return (
     <>
-      <div className="mari-controls">
+      <div className="mari-controls mari-editor-toolbar">
         <label>Rutina<select value={routine?.id ?? ""} onChange={(event) => setSelection(event.target.value)} disabled={!routine}>
           {!routine && <option value="">Sin rutinas</option>}
           {data.routines.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
@@ -95,8 +98,8 @@ export default function Training({ data, update }: { data: Workspace; update: Up
       </div>
       {routine
         ? <RoutineEditor key={routine.id + ":" + date} initial={routine} date={date} existing={session} update={update} />
-        : <div className="mari-panel mari-empty"><h2>Organiza tu entrenamiento</h2><p>Importa tu rutina o crea una para empezar.</p></div>}
-      <section className="mari-panel mari-history">
+        : <div className="mari-panel mari-empty"><h2>Organiza tu entrenamiento</h2><p>Importa tu rutina desde Datos y copias o crea una para empezar.</p></div>}
+      <section id="mari-history" className="mari-panel mari-history">
         <h2>Historial de entrenamiento</h2>
         {history.length === 0 ? <p>Aquí aparecerán tus sesiones por fecha.</p> : <ul className="mari-items">
           {history.map((entry) => <li key={entry.id}><div><strong>{entry.routine.title}</strong>
