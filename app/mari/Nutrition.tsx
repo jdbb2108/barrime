@@ -2,14 +2,30 @@
 
 import { useState } from "react";
 import { calories, numberOrNull, sumCalories, uid, units, upsert, type Food, type Menu, type PlanVersion, type Workspace } from "./data";
+import { materializeReference, nutritionFor, tcacCatalog, tcacUrl, unitWeight } from "./tcac";
 
 type Update = (update: (data: Workspace) => Workspace | null, notice: string) => boolean;
 const format = new Intl.NumberFormat("es-CO", { maximumFractionDigits: 0 });
+const portionFormat = new Intl.NumberFormat("es-CO", { maximumFractionDigits: 2 });
 const steps = { g: 5, ml: 5, porción: 0.5 };
 const newFood = (): Food => ({ id: uid(), name: "", amount: null, unit: "g", reference: 100, kcal: null });
 
 function emptyMenu(): Menu {
   return { id: uid(), title: "Mi menú", note: "", meals: ["Desayuno", "Almuerzo", "Merienda", "Cena"].map((title) => ({ id: uid(), title, foods: [] })) };
+}
+
+function unitText(food: Food) {
+  const grams = unitWeight(food);
+  if (!grams || food.amount === null) return "";
+  const count = food.amount / grams;
+  return (Number.isInteger(count) ? "" : "≈ ") + portionFormat.format(count) + (count === 1 ? " unidad" : " unidades");
+}
+
+function ReferenceNote({ food }: { food: Food }) {
+  const source = nutritionFor(food).entry;
+  return source ? (
+    <small>TCAC {source.code}{source.estimate ? " · equivalente aproximado" : ""} · {source.label} · {source.kcal} kcal/100 g</small>
+  ) : null;
 }
 
 function FoodRow({ food, base, change, remove }: {
@@ -18,6 +34,9 @@ function FoodRow({ food, base, change, remove }: {
   const [editing, setEditing] = useState(!food.name);
   const name = food.name || "Alimento";
   const energy = calories(food);
+  const nutrition = nutritionFor(food);
+  const grams = unitWeight(food);
+  const equivalence = unitText(food);
   const original = base?.unit === food.unit ? base.amount : undefined;
   const previous = original === undefined ? null : calories(food, original);
   const difference = energy !== null && previous !== null ? energy - previous : null;
@@ -30,6 +49,8 @@ function FoodRow({ food, base, change, remove }: {
           <small>{energy === null ? "Calorías sin calcular" : format.format(energy) + " kcal"}
             {difference !== null && Math.abs(difference) >= 0.5 && <span> · {difference > 0 ? "+" : "−"}{format.format(Math.abs(difference))} kcal</span>}
           </small>
+          {equivalence && <small>{equivalence} · {portionFormat.format(grams!)} g por unidad</small>}
+          <ReferenceNote food={food} />
         </div>
         <div className="mari-stepper">
           <button type="button" aria-label={"Reducir porción de " + name} disabled={!food.amount} onClick={() => change({ amount: Math.max(0, (food.amount ?? 0) - step) })}>−</button>
@@ -39,15 +60,34 @@ function FoodRow({ food, base, change, remove }: {
         </div>
       </div>
       <details className="mari-food-details" open={editing} onToggle={(event) => setEditing(event.currentTarget.open)}>
-        <summary>Editar alimento y etiqueta</summary>
+        <summary>Editar alimento, unidades y calorías</summary>
         <div className="mari-fields">
           <label>Alimento<input value={food.name} maxLength={100} onChange={(event) => change({ name: event.target.value })} /></label>
           <label>Unidad<select value={food.unit} onChange={(event) => {
             const unit = units.find((item) => item === event.target.value) ?? "g";
-            change({ unit, amount: null, reference: unit === "porción" ? 1 : 100, kcal: null });
+            change({ unit, amount: null, reference: unit === "porción" ? 1 : 100, kcal: null, gramsPerUnit: null, tcacCode: null });
           }}>{units.map((unit) => <option key={unit}>{unit}</option>)}</select></label>
-          <label>kcal en la etiqueta<input type="number" min={0} max={1000000} step="any" value={food.kcal ?? ""} onChange={(event) => change({ kcal: numberOrNull(event.target.value) })} /></label>
-          <label>Por cada ({food.unit})<input type="number" min={0.01} max={1000000} step="any" value={food.reference ?? ""} onChange={(event) => change({ reference: numberOrNull(event.target.value) || null })} /></label>
+          {food.unit === "g" && <label>Gramos por unidad (opcional)<input type="number" min={0.01} max={1000000} step="any" value={grams ?? ""} onChange={(event) => {
+            const value = numberOrNull(event.target.value);
+            change({ gramsPerUnit: value !== null && value >= 0.01 ? value : null });
+          }} /></label>}
+          {grams && <label>Unidades de la porción<input type="number" min={0} step="any" value={food.amount === null ? "" : Number((food.amount / grams).toFixed(4))} onChange={(event) => {
+            const value = numberOrNull(event.target.value);
+            change({ amount: value === null ? null : Math.min(1000000, Number((grams * value).toFixed(3))) });
+          }} /></label>}
+          <label>Referencia TCAC<select value={nutrition.entry?.code ?? ""} disabled={food.unit !== "g" && food.amount !== null} onChange={(event) => {
+            const entry = tcacCatalog.find((row) => row.code === event.target.value);
+            if (entry) change({ unit: "g", kcal: entry.kcal, reference: 100, tcacCode: entry.code });
+            else change({ kcal: null, reference: food.unit === "porción" ? 1 : 100, tcacCode: null });
+          }}>
+            <option value="">Etiqueta o dato manual</option>
+            {tcacCatalog.map((entry) => <option key={entry.code} value={entry.code}>{entry.label} · {entry.kcal} kcal/100 g</option>)}
+          </select></label>
+          <label>Calorías en la referencia (kcal)<input type="number" min={0} max={1000000} step="any" value={nutrition.kcal ?? ""} onChange={(event) => change({ kcal: numberOrNull(event.target.value), reference: nutrition.reference, tcacCode: null })} /></label>
+          <label>Por cada ({food.unit})<input type="number" min={0.01} max={1000000} step="any" value={nutrition.reference ?? ""} onChange={(event) => {
+            const value = numberOrNull(event.target.value);
+            change({ reference: value !== null && value >= 0.01 ? value : null, kcal: nutrition.kcal, tcacCode: null });
+          }} /></label>
         </div>
         <button className="mari-link-button" type="button" onClick={remove}>Quitar alimento</button>
       </details>
@@ -111,8 +151,12 @@ function MenuEditor({ base, menu, edit }: {
                       remove={() => edit((current) => ({ ...current, meals: current.meals.map((item) => item.id === meal.id
                         ? { ...item, foods: item.foods.filter((entry) => entry.id !== food.id) } : item) }))} />
                   : <li key={food.id} className="mari-food-summary">
-                      <strong>{food.name}</strong>
-                      <span>{food.amount !== null ? food.amount + " " + food.unit : "Sin cantidad indicada"}</span>
+                      <div>
+                        <strong>{food.name}</strong>
+                        <small>{calories(food) !== null ? format.format(calories(food)!) + " kcal en la porción" : "Calorías pendientes"}</small>
+                        <ReferenceNote food={food} />
+                      </div>
+                      <span>{food.amount !== null ? portionFormat.format(food.amount) + " " + food.unit : "Sin cantidad indicada"}{unitText(food) && " · " + unitText(food)}</span>
                     </li>)}
               </ul>
               {edit && <>
@@ -135,7 +179,8 @@ function MenuEditor({ base, menu, edit }: {
         <output className="mari-tally">{total.missing === foods.length ? "—" : format.format(total.known)} <small>kcal</small></output>
         <p>{total.missing ? "Total parcial · " + total.missing + (total.missing === 1 ? " alimento sin datos." : " alimentos sin datos.") : foods.length ? "Total estimado." : "Agrega alimentos para calcular el total."}</p>
         {edit && comparable.length > 0 && <p className="mari-delta">Cambio en las porciones comparables <strong>{change > 0 ? "+" : change < 0 ? "−" : ""}{format.format(Math.abs(change))} kcal</strong></p>}
-        {edit && <p className="mari-help">Para calcular un alimento, ingresa las kcal y la cantidad de referencia de la etiqueta en la misma unidad que la porción.</p>}
+        <p className="mari-help">Referencias de <a href={tcacUrl} target="_blank" rel="noreferrer">TCAC 2018 · ICBF</a> por 100 g de porción comestible.</p>
+        {edit && <p className="mari-help">Para productos de marca o alimentos sin una referencia equivalente, usa su etiqueta. Pesa una pieza para registrar gramos por unidad.</p>}
       </aside>
     </div>
   );
@@ -178,7 +223,7 @@ export default function Nutrition({ data, update }: { data: Workspace; update: U
       title: item.title.trim(),
       meals: item.meals.map((meal) => ({
         ...meal, title: meal.title.trim() || "Comida",
-        foods: meal.foods.map((food) => ({ ...food, name: food.name.trim() })),
+        foods: meal.foods.map((food) => materializeReference({ ...food, name: food.name.trim() })),
       })),
     }));
     const number = versions.length + (data.menus.length > 0 && versions.length === 0 ? 2 : 1);

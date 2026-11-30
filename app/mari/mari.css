@@ -162,3 +162,5 @@
 .mari-food-summary > span { color: var(--mari-sub); font-variant-numeric: tabular-nums; }
 .mari-current { color: var(--mari-lime); font-size: .85rem; font-weight: 650; }
 .mari-empty > button { margin-top: .65rem; }
+
+.mari-summary a { color: var(--mari-lime); text-decoration: underline; text-underline-offset: .16em; }

@@ -1,3 +1,5 @@
+import { nutritionFor } from "./tcac";
+
 export type Food = {
   id: string;
   name: string;
@@ -5,6 +7,8 @@ export type Food = {
   unit: "g" | "ml" | "porción";
   reference: number | null;
   kcal: number | null;
+  tcacCode?: string | null;
+  gramsPerUnit?: number | null;
 };
 
 export type Meal = { id: string; title: string; foods: Food[] };
@@ -46,8 +50,9 @@ export function displayDate(date: string) {
 
 export function calories(food: Food, amount = food.amount) {
   if (amount === 0) return 0;
-  if (amount === null || food.kcal === null || !food.reference) return null;
-  return amount * food.kcal / food.reference;
+  const { kcal, reference } = nutritionFor(food);
+  if (amount === null || kcal === null || !reference) return null;
+  return amount * kcal / reference;
 }
 
 export function sumCalories(foods: Food[]) {
@@ -83,7 +88,9 @@ function list<T>(value: unknown, item: (entry: unknown) => entry is T, max: numb
 }
 function food(v: unknown): v is Food {
   return dict(v) && str(v.id) && str(v.name) && typeof v.unit === "string" && units.some((unit) => unit === v.unit) &&
-    finite(v.amount) && finite(v.reference) && v.reference !== 0 && finite(v.kcal);
+    finite(v.amount) && finite(v.reference) && v.reference !== 0 && finite(v.kcal) &&
+    (v.tcacCode === undefined || v.tcacCode === null || (typeof v.tcacCode === "string" && /^[A-Z]\d{3}$/.test(v.tcacCode))) &&
+    (v.gramsPerUnit === undefined || (finite(v.gramsPerUnit) && (v.gramsPerUnit === null || v.gramsPerUnit >= 0.01)));
 }
 function meal(v: unknown): v is Meal {
   return dict(v) && str(v.id) && str(v.title) && list(v.foods, food, 60);
