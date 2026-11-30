@@ -1,0 +1,79 @@
+.bit-site {
+  --bit-paper: #f3ebe0;
+  --bit-card: #fffaf3;
+  --bit-ink: #30251f;
+  --bit-muted: #635349;
+  --bit-blue: #233e5e;
+  --bit-line: #d4c5b7;
+  min-height: 100svh;
+  background: var(--bit-paper);
+  color: var(--bit-ink);
+  color-scheme: light;
+  font: 1rem/1.55 system-ui, sans-serif;
+}
+.bit-shell { width: min(100% - 2rem, 67rem); margin-inline: auto; padding-bottom: 3rem; }
+.bit-site :focus-visible { outline: 3px solid #637b9a; outline-offset: 3px; }
+.bit-top, .bit-hero, .bit-toolbar, .bit-meta, .bit-actions, .bit-top nav {
+  display: flex; align-items: center; gap: .7rem; flex-wrap: wrap;
+}
+.bit-top { justify-content: space-between; min-height: 4.5rem; padding-block: .75rem; }
+.bit-top nav a { padding: .45rem .6rem; color: var(--bit-muted); text-decoration: none; }
+.bit-top nav a[aria-current], .bit-top nav a:hover { color: var(--bit-blue); text-decoration: underline; text-underline-offset: .35rem; }
+.bit-mark, .bit-site h1, .bit-site h2, .bit-site h3 { font-family: Georgia, serif; font-weight: 400; }
+.bit-mark { font-size: 1.65rem; letter-spacing: -.04em; }
+.bit-hero {
+  justify-content: space-between; align-items: end; padding: clamp(1.65rem, 5vw, 4rem);
+  min-height: clamp(14rem, 33vw, 22rem); border-radius: 1.5rem;
+  background: radial-gradient(ellipse at 100% 0%, #503c32, transparent 58%), linear-gradient(118deg, #211a16, #302921 55%, #22374e);
+  color: #fff4e5;
+}
+.bit-site h1 { font-size: clamp(3.75rem, 11vw, 8rem); line-height: .96; letter-spacing: -.065em; margin: 0 0 1rem; }
+.bit-hero p { max-width: 32ch; margin: 0; font-size: clamp(1rem, 3vw, 1.22rem); }
+.bit-site h2 { font-size: clamp(1.6rem, 5vw, 2.4rem); line-height: 1.15; margin: 0; }
+.bit-site h3 { font-size: clamp(1.45rem, 4vw, 2rem); line-height: 1.15; margin: .55rem 0 .75rem; overflow-wrap: anywhere; }
+.bit-site h4 { font-size: .95rem; margin: 0 0 .6rem; }
+.bit-primary, .bit-soft, .bit-link { font: inherit; font-weight: 600; min-height: 2.75rem; }
+.bit-primary, .bit-soft { display: inline-flex; align-items: center; gap: .5rem; padding: .45rem .88rem; border: 1px solid transparent; border-radius: .55rem; cursor: pointer; }
+.bit-primary { background: var(--bit-blue); color: white; }
+.bit-hero .bit-primary { background: #f3dfc8; color: #2b241c; }
+.bit-primary:hover { opacity: .88; }
+.bit-soft { background: transparent; color: var(--bit-blue); border-color: var(--bit-line); }
+.bit-soft:hover, .bit-soft[aria-pressed="true"] { background: #e5e9ee; border-color: #879ab0; }
+.bit-site :disabled { opacity: .62; cursor: default; }
+.bit-status { margin-block: .7rem; color: var(--bit-blue); }
+.bit-status:empty { margin-block: 0; }
+.bit-panel { background: var(--bit-card); border: 1px solid var(--bit-line); border-radius: .85rem; padding: clamp(1rem, 3vw, 1.65rem); }
+.bit-form { margin-top: 1rem; display: grid; gap: .85rem; }
+.bit-form fieldset { border: 0; min-width: 0; margin: 0; padding: 0; display: grid; gap: .85rem; }
+.bit-form label { display: grid; gap: .3rem; font-size: .95rem; font-weight: 600; }
+.bit-site input, .bit-site select, .bit-site textarea {
+  min-height: 2.75rem; padding: .48rem .63rem; border-radius: .42rem; border: 1px solid #a49687; background: #fffdf8; color: var(--bit-ink); font: inherit;
+}
+.bit-site textarea { resize: vertical; }
+.bit-form input, .bit-form textarea, .bit-form select { width: 100%; }
+.bit-form > .bit-primary { justify-self: start; }
+.bit-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.bit-timeline { margin: clamp(1.5rem, 4vw, 3rem) 0; }
+.bit-toolbar { justify-content: space-between; margin-bottom: 1rem; }
+.bit-filter { display: flex; align-items: center; gap: .35rem; font-size: .9rem; }
+.bit-entry { margin: 0 0 .8rem .4rem; position: relative; border-left: 3px solid #516e91; }
+.bit-meta { color: var(--bit-muted); font-size: .83rem; }
+.bit-meta span:first-child { background: #e8ddd0; border-radius: .3rem; padding: .15rem .4rem; color: #473427; }
+.bit-note { white-space: pre-wrap; overflow-wrap: anywhere; margin: .5rem 0; }
+.bit-link { display: flex; align-items: center; gap: .55rem; flex-wrap: wrap; width: fit-content; color: var(--bit-blue); text-decoration: underline; }
+.bit-link small { color: var(--bit-muted); overflow-wrap: anywhere; }
+.bit-replies { border-left: 2px solid var(--bit-line); padding-left: .75rem; margin-top: 1rem; }
+.bit-replies p { margin: .1rem 0 .6rem; }
+.bit-replies strong { font-size: .85rem; }
+.bit-entry-actions { margin-top: .9rem; }
+.bit-empty, .bit-confirm { padding: .85rem; background: #ede4d8; border-radius: .55rem; }
+.bit-confirm { margin-top: .8rem; }
+.bit-confirm p { margin: 0 0 .4rem; }
+@media (max-width: 38rem) {
+  .bit-shell { width: calc(100% - 1.25rem); }
+  .bit-top { column-gap: .45rem; }
+  .bit-top nav { gap: .15rem; }
+  .bit-top nav a { padding-inline: .28rem; font-size: .88rem; }
+  .bit-grid { grid-template-columns: 1fr; }
+  .bit-hero { align-items: start; }
+}

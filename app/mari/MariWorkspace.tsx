@@ -288,6 +288,7 @@ export default function MariWorkspace({ area }: { area: Area }) {
           <nav aria-label="Cuaderno de Mari">
             <Link href="/mari/nutricion" aria-current={editorArea ? "page" : undefined}>Nutrición</Link>
             <Link href="/mari/ejercicio" aria-current={!editorArea ? "page" : undefined}>Ejercicio</Link>
+            <Link href="/mari/bitacora">Bitácora</Link>
           </nav>
         </header>
         <div className="mari-hero">

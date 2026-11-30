@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
-const availablePages = new Set(["/", "/matcha", "/mari/nutricion", "/mari/ejercicio"]);
+const availablePages = new Set(["/", "/matcha", "/mari/nutricion", "/mari/ejercicio", "/mari/bitacora"]);
 
 export function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
