@@ -13,7 +13,7 @@
 }
 .bit-shell { width: min(100% - 3rem, 76rem); margin-inline: auto; padding-bottom: 3rem; }
 .bit-site :focus-visible { outline: 3px solid #637b9a; outline-offset: 3px; }
-.bit-top, .bit-hero, .bit-toolbar, .bit-meta, .bit-actions, .bit-top nav {
+.bit-top, .bit-toolbar, .bit-meta, .bit-actions, .bit-top nav {
   display: flex; align-items: center; gap: .7rem; flex-wrap: wrap;
 }
 .bit-top { justify-content: space-between; min-height: 4.5rem; padding-block: .75rem; }
@@ -21,21 +21,12 @@
 .bit-top nav a[aria-current], .bit-top nav a:hover { color: var(--bit-blue); text-decoration: underline; text-underline-offset: .35rem; }
 .bit-mark, .bit-site h1, .bit-site h2, .bit-site h3, .bit-site h4 { font-family: Georgia, serif; font-weight: 400; }
 .bit-mark { font-size: 1.65rem; letter-spacing: -.04em; }
-.bit-hero {
-  justify-content: space-between; align-items: end; padding: clamp(1.65rem, 5vw, 4rem);
-  min-height: clamp(14rem, 33vw, 22rem); border-radius: 1.5rem;
-  background: radial-gradient(ellipse at 100% 0%, #503c32, transparent 58%), linear-gradient(118deg, #211a16, #302921 55%, #22374e);
-  color: #fff4e5;
-}
-.bit-site h1 { font-size: clamp(3.75rem, 11vw, 8rem); line-height: .96; letter-spacing: -.065em; margin: 0 0 1rem; }
-.bit-hero p { max-width: 32ch; margin: 0; font-size: clamp(1rem, 3vw, 1.22rem); }
 .bit-site h2 { font-size: clamp(1.6rem, 5vw, 2.4rem); line-height: 1.15; margin: 0; }
 .bit-site h3 { font-size: clamp(1.45rem, 4vw, 2rem); line-height: 1.15; margin: .55rem 0 .75rem; overflow-wrap: anywhere; }
 .bit-site h4 { font-size: .95rem; margin: 0 0 .6rem; }
 .bit-primary, .bit-soft, .bit-link { font: inherit; font-weight: 600; min-height: 2.75rem; }
 .bit-primary, .bit-soft { display: inline-flex; align-items: center; gap: .5rem; padding: .45rem .88rem; border: 1px solid transparent; border-radius: .55rem; cursor: pointer; }
 .bit-primary { background: var(--bit-blue); color: white; }
-.bit-hero .bit-primary { background: #f3dfc8; color: #2b241c; }
 .bit-primary:hover { opacity: .88; }
 .bit-soft { background: transparent; color: var(--bit-blue); border-color: var(--bit-line); }
 .bit-soft:hover, .bit-soft[aria-pressed="true"] { background: #e5e9ee; border-color: #879ab0; }
@@ -75,27 +66,7 @@
   .bit-top nav { gap: .15rem; }
   .bit-top nav a { padding-inline: .28rem; font-size: .88rem; }
   .bit-grid { grid-template-columns: 1fr; }
-  .bit-hero { align-items: start; }
 }
-
-.bit-mark span { color: #906449; font-size: 1rem; vertical-align: .14em; }
-.bit-top nav a[aria-current] { background: #e6d9cc; border-radius: .45rem; text-decoration: none; }
-.bit-hero { position: relative; isolation: isolate; overflow: hidden; display: grid; align-items: center; min-height: 24rem; background: radial-gradient(ellipse at 94% 90%, #5b544e, transparent 55%), radial-gradient(ellipse at 8% 0%, #4d3229, transparent 47%), linear-gradient(116deg, #2b201d 10%, #222e3c 69%, #1e3447); }
-.bit-hero-content { position: relative; z-index: 1; max-width: 39rem; }
-.bit-hero h1 { letter-spacing: -.08em; font-size: clamp(4rem, 10vw, 8.6rem); }
-.bit-hero p { color: #efdfce; }
-.bit-hero .bit-primary { margin-top: 1.55rem; }
-.bit-terrain { position: absolute; z-index: 0; pointer-events: none; inset: 0 0 0 44%; opacity: .92; }
-.bit-terrain i { width: 85%; height: 130%; position: absolute; left: 5%; top: -14%; border: 1px solid #e4c2a341; border-radius: 68% 32% 56% 44% / 57% 41% 59% 43%; transform: rotate(-35deg); }
-.bit-terrain i:nth-child(2) { transform: rotate(-35deg) scale(.86); }
-.bit-terrain i:nth-child(3) { transform: rotate(-35deg) scale(.73); }
-.bit-terrain i:nth-child(4) { transform: rotate(-35deg) scale(.60); }
-.bit-terrain i:nth-child(5) { transform: rotate(-35deg) scale(.47); }
-.bit-terrain b { position: absolute; border: 1px solid #f9d5b8; width: .6rem; height: .6rem; border-radius: 50%; background: #d8b38f; box-shadow: 0 0 0 .32rem #ffe1c22b, 0 0 1.2rem #f6cf9c; transform: translate(-50%, -50%); }
-.bit-terrain b:nth-of-type(1) { left: 34%; top: 69%; }
-.bit-terrain b:nth-of-type(2) { left: 54%; top: 46%; }
-.bit-terrain b:nth-of-type(3) { left: 68%; top: 23%; }
-.bit-terrain::after { content: ""; position: absolute; left: 36%; top: 46%; width: 31%; height: 10%; border-top: 1px dashed #e8c2a0; border-right: 1px dashed #e8c2a0; border-radius: 50%; transform: rotate(-41deg); }
 .bit-signin { max-width: 31rem; margin: 1.4rem auto 0; }
 .bit-signin p, .bit-state { margin: 0; color: var(--bit-muted); }
 .bit-state { margin-top: 1rem; }
@@ -144,15 +115,11 @@
 .bit-empty p { margin: 0 0 1rem; }
 @media (max-width: 47rem) {
   .bit-shell { width: calc(100% - 1.5rem); }
-  .bit-hero { min-height: 17rem; }
-  .bit-terrain { left: 37%; opacity: .4; }
   .bit-route-layout { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
   .bit-controls { position: static; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .75rem; }
   .bit-segment { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 31rem) {
-  .bit-hero { padding: 1.45rem 1.15rem; }
-  .bit-hero h1 { font-size: clamp(3.2rem, 14vw, 4.75rem); }
   .bit-next { gap: .65rem; grid-template-columns: auto minmax(0, 1fr); }
   .bit-next .bit-soft { grid-column: 2; justify-self: start; }
   .bit-stop { padding-left: 2.35rem; }
@@ -160,4 +127,97 @@
   .bit-month::before { left: .81rem; }
   .bit-month .bit-month-title { padding-left: 2.35rem; }
   .bit-month-title::before { left: .60rem; }
+}
+
+.bit-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  align-content: space-between;
+  gap: 5rem;
+  min-height: clamp(35rem, calc(88svh - 2.5rem), 53rem);
+  margin-top: 1rem;
+  padding: clamp(1.05rem, 3.5vw, 2.75rem);
+  border-radius: clamp(1rem, 2.6vw, 2rem);
+  background: #293b38;
+  color: #fff6e7;
+}
+.bit-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.bit-hero-image {
+  z-index: -2;
+  object-fit: cover;
+  object-position: 55% 48%;
+  transform: scale(1.025);
+}
+.bit-hero::after {
+  z-index: -1;
+  background:
+    linear-gradient(0deg, #151914 0%, #151914ec 12%, #15191472 48%, transparent 75%),
+    linear-gradient(180deg, #151914a6 0%, transparent 26%);
+}
+.bit-hero .bit-top { min-height: auto; padding: 0; align-self: start; }
+.bit-mark span { color: #f3cb9b; font-size: 1rem; vertical-align: .14em; }
+.bit-hero .bit-top nav {
+  gap: .25rem;
+  border: 1px solid #fff4df3d;
+  border-radius: 999px;
+  background: #1a211dd9;
+  padding: .25rem;
+}
+.bit-hero .bit-top nav a { color: #fff0d8; padding: .38rem .76rem; border-radius: 999px; }
+.bit-hero .bit-top nav a[aria-current] { color: #242721; background: #f4e3ce; text-decoration: none; }
+.bit-hero-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(15rem, 21rem);
+  align-items: end;
+  gap: clamp(1.2rem, 4.5vw, 4.5rem);
+}
+.bit-hero h1 {
+  position: relative;
+  width: fit-content;
+  margin: 0;
+  font-size: clamp(5.1rem, 11vw, 11rem);
+  line-height: .8;
+  letter-spacing: -.077em;
+  text-wrap: nowrap;
+}
+.bit-hero h1 span {
+  position: absolute;
+  top: -.52em;
+  right: -.67em;
+  font: .2em/1 Georgia, serif;
+  letter-spacing: 0;
+  color: #f3ce9c;
+}
+.bit-hero-intro p { margin: 0; color: #fae9d2; font-size: clamp(.96rem, 1.5vw, 1.12rem); line-height: 1.45; }
+.bit-hero-intro .bit-hero-line { color: #fff6e7; font: 400 clamp(1.5rem, 2.5vw, 2.3rem)/1.05 Georgia, serif; margin-bottom: .52rem; }
+.bit-hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem .9rem; margin-top: 1rem; }
+.bit-hero .bit-primary { background: #f1dbc0; color: #292219; border-radius: 999px; padding-inline: 1rem; white-space: nowrap; }
+.bit-hero .bit-primary span { margin-left: .15rem; }
+.bit-hero-path { min-height: 2.75rem; border: 0; padding: .35rem 0; color: #fff4e2; background: transparent; font: 650 .89rem/1.3 system-ui, sans-serif; cursor: pointer; text-decoration: underline; text-underline-offset: .26em; }
+.bit-hero :focus-visible { outline-color: #f7d6a8; }
+@media (prefers-reduced-motion: no-preference) {
+  .bit-hero-image { animation: bit-landscape 4.8s cubic-bezier(.22,.61,.36,1) both; }
+  .bit-hero h1 { animation: bit-rise .8s cubic-bezier(.16,1,.3,1) both; }
+  .bit-hero-intro { animation: bit-rise .8s .14s cubic-bezier(.16,1,.3,1) both; }
+}
+@keyframes bit-landscape { from { transform: scale(1.095); } to { transform: scale(1.025); } }
+@keyframes bit-rise { from { opacity: 0; transform: translateY(1rem); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 49rem) {
+  .bit-hero { min-height: clamp(34rem, 78svh, 43rem); padding: clamp(.9rem, 4.3vw, 2rem); }
+  .bit-hero-content { grid-template-columns: minmax(0, 1fr); gap: 1.3rem; }
+  .bit-hero h1 { font-size: clamp(3.7rem, 13.6vw, 7rem); }
+  .bit-hero-intro { max-width: 29rem; }
+  .bit-hero-image { object-position: 72% 46%; }
+}
+@media (max-width: 26rem) {
+  .bit-hero .bit-top nav { gap: 0; padding: .18rem; }
+  .bit-hero .bit-top nav a { font-size: .79rem; padding-inline: .44rem; }
+  .bit-hero .bit-mark { font-size: 1.3rem; }
 }

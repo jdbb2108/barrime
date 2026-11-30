@@ -1,6 +1,8 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
+import baliAmanecer from "./bali-amanecer.png";
 import { useEffect, useState, type FormEvent } from "react";
 
 const kinds = [
@@ -196,27 +198,36 @@ export default function Bitacora() {
 
   return <main className="bit-site">
     <div className="bit-shell">
-      <header className="bit-top">
-        <span className="bit-mark"><span aria-hidden="true">✦</span> Mari</span>
-        <nav aria-label="Cuaderno de Mari">
-          <Link href="/mari/nutricion">Nutrición</Link>
-          <Link href="/mari/ejercicio">Ejercicio</Link>
-          <Link href="/mari/bitacora" aria-current="page">Bitácora</Link>
-        </nav>
-      </header>
-      <section className="bit-hero">
+      <section className="bit-hero" aria-labelledby="bit-hero-title">
+        <Image className="bit-hero-image" src={baliAmanecer} alt="" fill priority sizes="(max-width: 80rem) 100vw, 76rem" />
+        <header className="bit-top">
+          <span className="bit-mark"><span aria-hidden="true">✦</span> Mari</span>
+          <nav aria-label="Cuaderno de Mari">
+            <Link href="/mari/nutricion">Nutrición</Link>
+            <Link href="/mari/ejercicio">Ejercicio</Link>
+            <Link href="/mari/bitacora" aria-current="page">Bitácora</Link>
+          </nav>
+        </header>
         <div className="bit-hero-content">
-          <h1>Bitácora</h1>
-          <p>Un lugar para compartir lo que nos mueve y volver a lo que queremos recordar.</p>
-          {view === "ready" && <button className="bit-primary" disabled={busy || !!draft} onClick={() => compose()}><span aria-hidden="true">+</span> Compartir algo</button>}
+          <h1 id="bit-hero-title">Bitácora<span aria-hidden="true">✦</span></h1>
+          <div className="bit-hero-intro">
+            <p className="bit-hero-line">Creamos camino juntos.</p>
+            <p>Un espacio para volver a ti, compartir lo que te da luz y cuidar lo que vamos creando.</p>
+            <div className="bit-hero-actions">
+              {view === "ready" && <>
+                <button className="bit-primary" disabled={busy || !!draft} onClick={() => compose()}>Compartir algo <span aria-hidden="true">↗</span></button>
+                <button className="bit-hero-path" onClick={() => setDestination("bit-history")}>Nuestro camino <span aria-hidden="true">↓</span></button>
+              </>}
+              {view === "signin" && <button className="bit-primary" onClick={() => setDestination("bit-signin")}>Entrar <span aria-hidden="true">↓</span></button>}
+            </div>
+          </div>
         </div>
-        <div className="bit-terrain" aria-hidden="true"><i /><i /><i /><i /><i /><b /><b /><b /></div>
       </section>
       <div className="bit-status" role="status">{message}</div>
       {view === "loading" && <p className="bit-state">Cargando la bitácora…</p>}
       {view === "error" && <button className="bit-soft bit-state" onClick={() => { setMessage(""); setView("loading"); void load(); }}>Reintentar</button>}
       {view === "signin" && <form className="bit-panel bit-form bit-signin" onSubmit={signIn}>
-        <h2>Iniciar sesión</h2>
+        <h2 id="bit-signin" tabIndex={-1}>Iniciar sesión</h2>
         <p>Tu cuenta de Mari también abre este espacio.</p>
         <label>Correo <input name="email" type="email" autoComplete="username" required /></label>
         <label>Contraseña <input name="password" type="password" autoComplete="current-password" required /></label>
