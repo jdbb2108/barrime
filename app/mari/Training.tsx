@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { displayDate, today, uid, upsert, type Exercise, type Result, type Routine, type Session, type Workspace } from "./data";
 
-type Update = (update: (data: Workspace) => Workspace, notice: string) => void;
+type Update = (update: (data: Workspace) => Workspace, notice: string) => Promise<boolean>;
 const newExercise = (): Exercise => ({ id: uid(), name: "", sets: "", reps: "", rir: "", rest: "" });
 const blankResult = (id: string): Result => ({ id, done: false, sets: "", reps: "", load: "", rir: "" });
 const prescriptions = [["sets", "Series"], ["reps", "Repeticiones"], ["rir", "RIR"], ["rest", "Descanso"]] as const;
@@ -61,11 +61,11 @@ function RoutineEditor({ initial, date, existing, update }: { initial: Routine; 
         <p className="mari-help">RIR indica las repeticiones que estimas que te quedaban al terminar una serie.</p>
         <button className="mari-primary" type="button" disabled={!valid} onClick={() => {
           const value = snapshot();
-          update((data) => ({ ...data, sessions: upsert(data.sessions, { id: date + ":" + routine.id, date, routine: value, results: active, note: note.trim() }) }), "Sesión guardada.");
+          void update((data) => ({ ...data, sessions: upsert(data.sessions, { id: date + ":" + routine.id, date, routine: value, results: active, note: note.trim() }) }), "Sesión guardada.");
         }}>Guardar sesión</button>
         <button className="mari-soft" type="button" disabled={!valid} onClick={() => {
           const value = snapshot();
-          update((data) => ({ ...data, routines: upsert(data.routines, value) }), "Rutina actualizada.");
+          void update((data) => ({ ...data, routines: upsert(data.routines, value) }), "Rutina actualizada.");
         }}>Actualizar rutina</button>
       </aside>
     </div>
@@ -86,10 +86,11 @@ export default function Training({ data, update }: { data: Workspace; update: Up
           {data.routines.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
         </select></label>
         <label>Fecha<input type="date" value={date} onChange={(event) => { if (event.target.value) setDate(event.target.value); }} /></label>
-        <button className="mari-soft" type="button" disabled={data.routines.length >= 80} onClick={() => {
+        <button className="mari-soft" type="button" disabled={data.routines.length >= 80} onClick={async () => {
           const value: Routine = { id: uid(), title: "Nueva rutina", note: "", exercises: [] };
-          update((current) => ({ ...current, routines: [...current.routines, value] }), "Rutina creada.");
-          setSelection(value.id);
+          if (await update((current) => ({ ...current, routines: [...current.routines, value] }), "Rutina creada.")) {
+            setSelection(value.id);
+          }
         }}>Nueva rutina</button>
       </div>
       {routine

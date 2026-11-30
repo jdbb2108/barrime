@@ -4,7 +4,7 @@ import { useState } from "react";
 import { calories, numberOrNull, sumCalories, uid, units, upsert, type Food, type Menu, type PlanVersion, type Workspace } from "./data";
 import { materializeReference, nutritionFor, tcacCatalog, tcacUrl, unitWeight } from "./tcac";
 
-type Update = (update: (data: Workspace) => Workspace | null, notice: string) => boolean;
+type Update = (update: (data: Workspace) => Workspace | null, notice: string) => Promise<boolean>;
 const format = new Intl.NumberFormat("es-CO", { maximumFractionDigits: 0 });
 const portionFormat = new Intl.NumberFormat("es-CO", { maximumFractionDigits: 2 });
 const steps = { g: 5, ml: 5, porción: 0.5 };
@@ -227,17 +227,17 @@ export default function Nutrition({ data, update }: { data: Workspace; update: U
     }, notice);
   }
 
-  function confirmDelete() {
+  async function confirmDelete() {
     if (!pendingDelete || draft) return;
     const { id, title, baseKey } = pendingDelete;
     const remaining = data.menus.filter((item) => item.id !== id);
-    if (commitVersion(remaining, ("Menú borrado · " + title).slice(0, 120), baseKey, "Menú borrado del plan vigente.")) {
+    if (await commitVersion(remaining, ("Menú borrado · " + title).slice(0, 120), baseKey, "Menú borrado del plan vigente.")) {
       setSelection(remaining[0]?.id ?? "");
+      setPendingDelete(null);
     }
-    setPendingDelete(null);
   }
 
-  function save() {
+  async function save() {
     if (!draft || !valid || !changed) return;
     const snapshot = draft.menus.map((item) => ({
       ...item,
@@ -248,7 +248,7 @@ export default function Nutrition({ data, update }: { data: Workspace; update: U
       })),
     }));
     const number = versions.length + (data.menus.length > 0 && versions.length === 0 ? 2 : 1);
-    if (commitVersion(snapshot, versionTitle.trim() || "Versión " + number, draft.baseKey)) {
+    if (await commitVersion(snapshot, versionTitle.trim() || "Versión " + number, draft.baseKey)) {
       setDraft(null);
       setVersionTitle("");
     }
@@ -298,7 +298,7 @@ export default function Nutrition({ data, update }: { data: Workspace; update: U
                 <div><strong>{version.title}</strong><small>{new Date(version.savedAt).toLocaleString("es-CO", { dateStyle: "medium", timeStyle: "short" })}</small></div>
                 {version.id === active?.id ? <span className="mari-current">Vigente</span> :
                   <button className="mari-soft" type="button" disabled={!!draft} onClick={() =>
-                    commitVersion(version.menus, ("Restaurada · " + version.title).slice(0, 120), key, "Versión restaurada como plan vigente.")
+                    void commitVersion(version.menus, ("Restaurada · " + version.title).slice(0, 120), key, "Versión restaurada como plan vigente.")
                   }>Restaurar como vigente</button>}
               </li>
             ))}
