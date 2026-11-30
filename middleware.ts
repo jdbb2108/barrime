@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 
+const availablePages = new Set(["/", "/matcha", "/mari/nutricion", "/mari/ejercicio"]);
+
 export function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
 
-  if (pathname === "/" || pathname === "/matcha" || pathname.startsWith("/_next")) {
+  if (availablePages.has(pathname) || pathname.startsWith("/_next")) {
     return NextResponse.next();
   }
 
