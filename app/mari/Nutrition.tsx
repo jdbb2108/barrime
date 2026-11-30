@@ -200,6 +200,7 @@ export default function Nutrition({ data, update }: { data: Workspace; update: U
   const [selection, setSelection] = useState("");
   const [draft, setDraft] = useState<Draft | null>(null);
   const [versionTitle, setVersionTitle] = useState("");
+  const [pendingDelete, setPendingDelete] = useState<{ id: string; title: string; baseKey: string } | null>(null);
   const menus = draft?.menus ?? data.menus;
   const menu = menus.find((item) => item.id === selection) ?? menus[0];
   const key = JSON.stringify(data.menus);
@@ -211,17 +212,29 @@ export default function Nutrition({ data, update }: { data: Workspace; update: U
     item.meals.every((meal) => meal.foods.every((food) => food.name.trim()))
   );
 
-  function commitVersion(nextMenus: Menu[], title: string, sourceKey: string, restored = false) {
+  function commitVersion(nextMenus: Menu[], title: string, sourceKey: string, notice = "Versión guardada. Este es tu plan vigente.") {
     const savedAt = new Date().toISOString();
     const next: PlanVersion = { id: uid(), title, savedAt, menus: nextMenus };
     return update((current) => {
       if (JSON.stringify(current.menus) !== sourceKey) return null;
       const previous = current.planVersions ?? [];
-      const initial = previous.length === 0 && current.menus.length > 0
-        ? [{ id: uid(), title: "Plan inicial", savedAt, menus: current.menus }]
-        : previous;
-      return { ...current, menus: nextMenus, planVersions: [...initial, next] };
-    }, restored ? "Versión restaurada como plan vigente." : "Versión guardada. Este es tu plan vigente.");
+      const needsBackup = current.menus.length > 0 &&
+        !previous.some((version) => JSON.stringify(version.menus) === sourceKey);
+      const backup = needsBackup
+        ? [{ id: uid(), title: previous.length ? "Plan antes del cambio" : "Plan inicial", savedAt, menus: current.menus }]
+        : [];
+      return { ...current, menus: nextMenus, planVersions: [...previous, ...backup, next] };
+    }, notice);
+  }
+
+  function confirmDelete() {
+    if (!pendingDelete || draft) return;
+    const { id, title, baseKey } = pendingDelete;
+    const remaining = data.menus.filter((item) => item.id !== id);
+    if (commitVersion(remaining, ("Menú borrado · " + title).slice(0, 120), baseKey, "Menú borrado del plan vigente.")) {
+      setSelection(remaining[0]?.id ?? "");
+    }
+    setPendingDelete(null);
   }
 
   function save() {
@@ -244,15 +257,28 @@ export default function Nutrition({ data, update }: { data: Workspace; update: U
   return (
     <>
       <div className="mari-controls">
-        {menus.length > 1 && <label>Menú del plan<select value={menu.id} onChange={(event) => setSelection(event.target.value)}>
+        {menus.length > 1 && <label>Menú del plan<select value={menu.id} onChange={(event) => { setSelection(event.target.value); setPendingDelete(null); }}>
           {menus.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
         </select></label>}
         {draft ? <>
           <label>Nombre de la versión (opcional)<input value={versionTitle} maxLength={100} onChange={(event) => setVersionTitle(event.target.value)} /></label>
           <button className="mari-primary" type="button" disabled={!valid || !changed} onClick={save}>Guardar versión</button>
           <button className="mari-soft" type="button" onClick={() => { setDraft(null); setVersionTitle(""); }}>Cancelar edición</button>
-        </> : menu && <button className="mari-primary" type="button" onClick={() => setDraft({ baseKey: key, menus: data.menus })}>Editar plan</button>}
+        </> : menu && <>
+          <button className="mari-primary" type="button" onClick={() => { setPendingDelete(null); setDraft({ baseKey: key, menus: data.menus }); }}>Editar plan</button>
+          {!pendingDelete && <button className="mari-link-button" type="button" onClick={() => setPendingDelete({ id: menu.id, title: menu.title, baseKey: key })}>Borrar menú</button>}
+        </>}
       </div>
+      {pendingDelete && !draft && (
+        <section className="mari-panel" aria-labelledby="mari-remove-title">
+          <h2 id="mari-remove-title">¿Borrar «{pendingDelete.title}»?</h2>
+          <p>Se quitará del plan vigente. Puedes recuperarlo desde una versión anterior.</p>
+          <div className="mari-controls">
+            <button className="mari-soft" type="button" onClick={() => setPendingDelete(null)}>Cancelar</button>
+            <button className="mari-link-button" type="button" onClick={confirmDelete}>Confirmar borrado</button>
+          </div>
+        </section>
+      )}
       {draft && <p className="mari-plan-status">{!valid ? "Completa el nombre de los alimentos y deja al menos uno en cada menú para guardar." : changed ? "Cambios sin guardar." : "Editando el plan vigente."}</p>}
       {menu ? <MenuEditor key={menu.id} base={data.menus.find((item) => item.id === menu.id)} menu={menu} edit={draft
         ? (change) => setDraft((previous) => previous && ({ ...previous, menus: previous.menus.map((item) => item.id === menu.id ? change(item) : item) }))
@@ -263,7 +289,7 @@ export default function Nutrition({ data, update }: { data: Workspace; update: U
           <button className="mari-primary" type="button" onClick={() => setDraft({ baseKey: key, menus: [emptyMenu()] })}>Crear mi plan</button>
         </div>
       )}
-      {menu && <section className="mari-panel mari-history">
+      {(menu || versions.length > 0) && <section className="mari-panel mari-history">
         <h2>Versiones del plan</h2>
         {versions.length === 0 ? <p>El plan actual se conservará cuando guardes tu primera edición.</p> : (
           <ul className="mari-items">
@@ -272,7 +298,7 @@ export default function Nutrition({ data, update }: { data: Workspace; update: U
                 <div><strong>{version.title}</strong><small>{new Date(version.savedAt).toLocaleString("es-CO", { dateStyle: "medium", timeStyle: "short" })}</small></div>
                 {version.id === active?.id ? <span className="mari-current">Vigente</span> :
                   <button className="mari-soft" type="button" disabled={!!draft} onClick={() =>
-                    commitVersion(version.menus, ("Restaurada · " + version.title).slice(0, 120), key, true)
+                    commitVersion(version.menus, ("Restaurada · " + version.title).slice(0, 120), key, "Versión restaurada como plan vigente.")
                   }>Restaurar como vigente</button>}
               </li>
             ))}
