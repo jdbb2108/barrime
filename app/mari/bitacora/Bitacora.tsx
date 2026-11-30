@@ -20,14 +20,38 @@ type Entry = {
 type View = "loading" | "signin" | "ready" | "error";
 type Draft = { id?: string; kind: Kind; title: string; note: string; url: string; date: string };
 const blank: Draft = { kind: "otro", title: "", note: "", url: "", date: "" };
-const day = new Intl.DateTimeFormat("es-CO", { day: "numeric", month: "long", year: "numeric", timeZone: "America/Bogota" });
+const day = new Intl.DateTimeFormat("es-CO", { day: "numeric", month: "short", timeZone: "America/Bogota" });
+const month = new Intl.DateTimeFormat("es-CO", { month: "long", year: "numeric", timeZone: "America/Bogota" });
+const monthKey = new Intl.DateTimeFormat("en-CA", { month: "2-digit", year: "numeric", timeZone: "America/Bogota" });
+const symbols: Record<Kind, string> = { cancion: "♫", podcast: "◉", libro: "▤", carta: "✉", recuerdo: "✦", otro: "◇" };
+
+function dateValue(value: string) {
+  return new Date(value.length === 10 ? value + "T12:00:00Z" : value);
+}
+
+function searchable(value: string) {
+  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("es").trim();
+}
+
+function groupByMonth(entries: Entry[]) {
+  const byKey = new Map<string, { key: string; label: string; entries: Entry[] }>();
+  for (const entry of entries) {
+    const date = dateValue(entry.date ?? entry.created);
+    const parts = monthKey.formatToParts(date);
+    const key = parts.find((part) => part.type === "year")?.value + "-" + parts.find((part) => part.type === "month")?.value;
+    const group = byKey.get(key) ?? { key, label: month.format(date), entries: [] };
+    group.entries.push(entry);
+    byKey.set(key, group);
+  }
+  return Array.from(byKey.values());
+}
 
 function labelFor(kind: Kind) {
   return kinds.find(([value]) => value === kind) ?? kinds[5];
 }
 
 function displayDate(value: string) {
-  return day.format(new Date(value.length === 10 ? value + "T12:00:00Z" : value));
+  return day.format(dateValue(value));
 }
 
 function ShareLink({ url }: { url: string }) {
@@ -44,6 +68,9 @@ export default function Bitacora() {
   const [entries, setEntries] = useState<Entry[]>([]);
   const [filter, setFilter] = useState<Kind | "todos">("todos");
   const [pendingOnly, setPendingOnly] = useState(false);
+  const [search, setSearch] = useState("");
+  const [destination, setDestination] = useState("");
+  const [expandedEntry, setExpandedEntry] = useState("");
   const [draft, setDraft] = useState<Draft | null>(null);
   const [reply, setReply] = useState<{ id: string; body: string } | null>(null);
   const [deleteId, setDeleteId] = useState("");
@@ -92,6 +119,10 @@ export default function Bitacora() {
       const result = await fetch("/api/mari/session", { method: "DELETE" });
       if (!result.ok) throw new Error();
       setEntries([]);
+      setSearch("");
+      setFilter("todos");
+      setPendingOnly(false);
+      setExpandedEntry("");
       setDraft(null);
       setReply(null);
       setDeleteId("");
@@ -130,13 +161,43 @@ export default function Bitacora() {
     window.requestAnimationFrame(() => document.getElementById("bit-title")?.focus());
   }
 
+  function compose(kind: Kind = "otro") {
+    setDraft({ ...blank, kind });
+    window.requestAnimationFrame(() => document.getElementById("bit-title")?.focus());
+  }
+
+  useEffect(() => {
+    if (!destination) return;
+    const target = document.getElementById(destination);
+    if (target) {
+      target.focus({ preventScroll: true });
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      target.scrollIntoView({ block: "start", behavior: reducedMotion ? "auto" : "smooth" });
+    }
+    setDestination("");
+  }, [destination]);
+
   const pending = entries.filter((entry) => !entry.own && !entry.seen);
-  const visible = (pendingOnly ? pending : entries).filter((entry) => filter === "todos" || entry.kind === filter);
+  const query = searchable(search);
+  const visible = (pendingOnly ? pending : entries).filter((entry) =>
+    (filter === "todos" || entry.kind === filter) &&
+    (!query || searchable([entry.title, entry.note, labelFor(entry.kind)[1], ...entry.replies.map((item) => item.body)].join(" ")).includes(query)),
+  );
+  const groups = groupByMonth(visible);
+  const next = pending[0];
+
+  function openNext(entry: Entry) {
+    setSearch("");
+    setFilter("todos");
+    setPendingOnly(false);
+    setExpandedEntry(entry.id);
+    setDestination("bit-entry-" + entry.id);
+  }
 
   return <main className="bit-site">
     <div className="bit-shell">
       <header className="bit-top">
-        <span className="bit-mark">Mari</span>
+        <span className="bit-mark"><span aria-hidden="true">✦</span> Mari</span>
         <nav aria-label="Cuaderno de Mari">
           <Link href="/mari/nutricion">Nutrición</Link>
           <Link href="/mari/ejercicio">Ejercicio</Link>
@@ -144,77 +205,130 @@ export default function Bitacora() {
         </nav>
       </header>
       <section className="bit-hero">
-        <div><h1>Bitácora</h1><p>Un lugar para compartir lo que nos mueve y volver a lo que queremos recordar.</p></div>
-        {view === "ready" && <button className="bit-primary" disabled={busy} onClick={() => {
-          setDraft({ ...blank });
-          window.requestAnimationFrame(() => document.getElementById("bit-title")?.focus());
-        }}>Compartir algo <span aria-hidden="true">+</span></button>}
+        <div className="bit-hero-content">
+          <h1>Bitácora</h1>
+          <p>Un lugar para compartir lo que nos mueve y volver a lo que queremos recordar.</p>
+          {view === "ready" && <button className="bit-primary" disabled={busy || !!draft} onClick={() => compose()}><span aria-hidden="true">+</span> Compartir algo</button>}
+        </div>
+        <div className="bit-terrain" aria-hidden="true"><i /><i /><i /><i /><i /><b /><b /><b /></div>
       </section>
       <div className="bit-status" role="status">{message}</div>
-      {view === "loading" && <p>Cargando la bitácora…</p>}
-      {view === "error" && <button className="bit-soft" onClick={() => { setMessage(""); setView("loading"); void load(); }}>Reintentar</button>}
-      {view === "signin" && <form className="bit-panel bit-form" onSubmit={signIn}>
+      {view === "loading" && <p className="bit-state">Cargando la bitácora…</p>}
+      {view === "error" && <button className="bit-soft bit-state" onClick={() => { setMessage(""); setView("loading"); void load(); }}>Reintentar</button>}
+      {view === "signin" && <form className="bit-panel bit-form bit-signin" onSubmit={signIn}>
         <h2>Iniciar sesión</h2>
+        <p>Tu cuenta de Mari también abre este espacio.</p>
         <label>Correo <input name="email" type="email" autoComplete="username" required /></label>
         <label>Contraseña <input name="password" type="password" autoComplete="current-password" required /></label>
         <button className="bit-primary" disabled={busy}>Entrar a la bitácora</button>
       </form>}
       {view === "ready" && <>
-        {draft && <form className="bit-panel bit-form" onSubmit={async (event) => {
+        {draft && <form className="bit-panel bit-form bit-compose" onSubmit={async (event) => {
           event.preventDefault();
-          if (await write({ ...draft, action: draft.id ? "edit" : "create", date: draft.date || null }, draft.id ? "Cambios guardados." : "Ya está en la bitácora.")) setDraft(null);
+          if (await write({ ...draft, action: draft.id ? "edit" : "create", date: draft.date || null }, draft.id ? "Cambios guardados." : "Ya está en la bitácora.")) {
+            setDraft(null);
+            setSearch("");
+            setFilter("todos");
+            setPendingOnly(false);
+            setDestination("bit-history");
+          }
         }}>
           <h2>{draft.id ? "Editar entrada" : "Compartir algo"}</h2>
           <fieldset disabled={busy}>
-            <div className="bit-grid">
-              <label>Tipo <select value={draft.kind} onChange={(e) => setDraft({ ...draft, kind: e.target.value as Kind })}>{kinds.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></label>
-              <label>Fecha del recuerdo <input type="date" value={draft.date} onChange={(e) => setDraft({ ...draft, date: e.target.value })} /></label>
-            </div>
+            <fieldset className="bit-types">
+              <legend>Tipo de entrada</legend>
+              <div className="bit-chips">
+                {kinds.map(([id, label]) => <label className="bit-type" key={id}>
+                  <input type="radio" name="kind" value={id} checked={draft.kind === id} onChange={() => setDraft({ ...draft, kind: id })} />
+                  <span><b aria-hidden="true">{symbols[id]}</b> {label}</span>
+                </label>)}
+              </div>
+            </fieldset>
             <label>Título <input id="bit-title" required maxLength={160} value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} /></label>
-            <label>Enlace <input type="url" maxLength={2048} value={draft.url} onChange={(e) => setDraft({ ...draft, url: e.target.value })} placeholder="https://" /></label>
+            <div className="bit-grid">
+              <label>Enlace (opcional) <input type="url" maxLength={2048} value={draft.url} onChange={(e) => setDraft({ ...draft, url: e.target.value })} placeholder="https://" /></label>
+              <label>Fecha del recuerdo (opcional) <input type="date" value={draft.date} onChange={(e) => setDraft({ ...draft, date: e.target.value })} /></label>
+            </div>
             <label>{draft.kind === "carta" ? "Tu carta" : "Tu nota"} <textarea rows={draft.kind === "carta" ? 9 : 4} maxLength={10000} value={draft.note} onChange={(e) => setDraft({ ...draft, note: e.target.value })} /></label>
             <div className="bit-actions"><button className="bit-primary">{draft.id ? "Guardar cambios" : "Compartir"}</button><button type="button" className="bit-soft" onClick={() => setDraft(null)}>Cancelar</button></div>
           </fieldset>
         </form>}
+        {next && <section className="bit-next" aria-labelledby="bit-next-title">
+          <span className="bit-next-icon" aria-hidden="true">{symbols[next.kind]}</span>
+          <div><h2 id="bit-next-title">Lo último para ti</h2><p>{next.title}</p></div>
+          <button className="bit-soft" onClick={() => openNext(next)}>Ir a la entrada <span aria-hidden="true">↓</span></button>
+        </section>}
         <section className="bit-timeline" aria-labelledby="bit-history">
           <div className="bit-toolbar">
-            <h2 id="bit-history">Nuestra historia</h2>
-            <div className="bit-actions">
-              <button className="bit-soft" aria-pressed={pendingOnly} onClick={() => setPendingOnly(!pendingOnly)}>Para descubrir ({pending.length})</button>
-              <label className="bit-filter">Filtrar <select value={filter} onChange={(e) => setFilter(e.target.value as Kind | "todos")}><option value="todos">Todos</option>{kinds.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></label>
-              <button className="bit-soft" disabled={busy} onClick={async () => { setBusy(true); setMessage(""); await load(); setBusy(false); }}>Actualizar</button>
+            <h2 id="bit-history" tabIndex={-1}>Nuestro camino</h2>
+            <button className="bit-soft" disabled={busy} onClick={async () => { setBusy(true); setMessage(""); await load(); setBusy(false); }}>Actualizar</button>
+          </div>
+          <div className="bit-route-layout">
+            <aside className="bit-controls" aria-label="Explorar el camino">
+              <div className="bit-segment" role="group" aria-label="Entradas visibles">
+                <button type="button" aria-pressed={!pendingOnly} onClick={() => setPendingOnly(false)}>Todas</button>
+                <button type="button" aria-pressed={pendingOnly} onClick={() => setPendingOnly(true)}>Para descubrir <span>{pending.length}</span></button>
+              </div>
+              <label>Buscar en el camino<input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Una canción, un recuerdo…" /></label>
+              <label>Tipo<select value={filter} onChange={(e) => setFilter(e.target.value as Kind | "todos")}><option value="todos">Todos los tipos</option>{kinds.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></label>
+              {groups.length > 1 && <label>Saltar a un mes <select value="" onChange={(e) => setDestination(e.target.value)}>
+                <option value="" disabled>Elige un mes</option>
+                {groups.map((group) => <option key={group.key} value={"bit-month-" + group.key}>{group.label}</option>)}
+              </select></label>}
+            </aside>
+            <div className="bit-route">
+              {visible.length === 0 && <div className="bit-empty">
+                <h3>{entries.length === 0 ? "Aquí empieza el camino" : pendingOnly && !pending.length ? "Estás al día" : "No encontramos entradas"}</h3>
+                <p>{entries.length === 0 ? "Deja una canción, una carta o algo que quieras recordar." : pendingOnly && !pending.length ? "Lo que ya descubriste sigue en Todas." : "Prueba con otra búsqueda o tipo."}</p>
+                {entries.length === 0 ? <button className="bit-primary" disabled={!!draft || busy} onClick={() => compose()}>Compartir la primera</button>
+                  : <button className="bit-soft" onClick={() => { setSearch(""); setFilter("todos"); setPendingOnly(false); }}>Ver todo el camino</button>}
+              </div>}
+              {groups.map((group) => <section className="bit-month" key={group.key} aria-labelledby={"bit-month-" + group.key}>
+                <h3 className="bit-month-title" tabIndex={-1} id={"bit-month-" + group.key}>{group.label}</h3>
+                <ol>
+                  {group.entries.map((entry) => {
+                    const [, label, seenLabel] = labelFor(entry.kind);
+                    const expanded = expandedEntry === entry.id;
+                    const preview = entry.note.split("\n").slice(0, 4).join("\n").slice(0, 300).trimEnd();
+                    const longNote = preview !== entry.note.trimEnd();
+                    const newForYou = !entry.own && !entry.seen;
+                    return <li className="bit-stop" key={entry.id}>
+                      <span className="bit-stop-icon" data-kind={entry.kind} aria-hidden="true">{symbols[entry.kind]}</span>
+                      <article id={"bit-entry-" + entry.id} tabIndex={-1} data-kind={entry.kind} data-pending={newForYou} className="bit-panel bit-entry">
+                        <div className="bit-meta"><span>{label}</span><time dateTime={entry.date ?? entry.created}>{displayDate(entry.date ?? entry.created)}</time><span>{entry.own ? "Lo compartiste tú" : newForYou ? "Por descubrir" : "Compartido contigo"}</span></div>
+                        <h4>{entry.title}</h4>
+                        {entry.note && <p id={"bit-note-" + entry.id} className="bit-note">{longNote && !expanded ? preview + "…" : entry.note}</p>}
+                        {longNote && <button className="bit-text-button" aria-expanded={expanded} aria-controls={"bit-note-" + entry.id} onClick={() => setExpandedEntry(expanded ? "" : entry.id)}>
+                          {expanded ? "Ver menos" : entry.kind === "carta" ? "Leer la carta" : "Leer la nota completa"}
+                        </button>}
+                        <ShareLink url={entry.url} />
+                        {entry.replies.length > 0 && <div className="bit-replies">
+                          <h5>Lo que nos dejó</h5>
+                          {entry.replies.map((item) => <div key={item.id}><strong>{item.own ? "Tú" : "Tu compañero de bitácora"}</strong><p className="bit-note">{item.body}</p></div>)}
+                        </div>}
+                        {reply?.id === entry.id && <form className="bit-form" onSubmit={async (event) => {
+                          event.preventDefault();
+                          if (await write({ action: "reply", id: entry.id, body: reply.body }, "Respuesta guardada.")) setReply(null);
+                        }}>
+                          <label>Tu respuesta <textarea rows={3} value={reply.body} required maxLength={1400} onChange={(e) => setReply({ id: entry.id, body: e.target.value })} /></label>
+                          <div className="bit-actions"><button className="bit-primary" disabled={busy}>Guardar respuesta</button><button type="button" className="bit-soft" onClick={() => setReply(null)}>Cancelar</button></div>
+                        </form>}
+                        <div className="bit-actions bit-entry-actions">
+                          {!entry.own && <button className="bit-soft" disabled={busy} aria-pressed={entry.seen} onClick={() => void write({ action: "seen", id: entry.id, seen: !entry.seen }, entry.seen ? "Quedó pendiente." : "Marcada como descubierta.")}>{entry.seen ? "Marcar como pendiente" : seenLabel}</button>}
+                          {reply?.id !== entry.id && <button className="bit-soft" disabled={busy} onClick={() => setReply({ id: entry.id, body: "" })}>Responder</button>}
+                          {entry.own && <><button className="bit-soft" disabled={busy || !!draft} onClick={() => edit(entry)}>Editar</button><button className="bit-soft" disabled={busy} onClick={() => setDeleteId(entry.id)}>Borrar</button></>}
+                        </div>
+                        {deleteId === entry.id && <div className="bit-confirm">
+                          <p>¿Borrar esta entrada y sus respuestas?</p>
+                          <div className="bit-actions"><button className="bit-primary" disabled={busy} onClick={async () => { if (await write({ action: "delete", id: entry.id }, "Entrada borrada.")) setDeleteId(""); }}>Sí, borrar</button><button className="bit-soft" onClick={() => setDeleteId("")}>Cancelar</button></div>
+                        </div>}
+                      </article>
+                    </li>;
+                  })}
+                </ol>
+              </section>)}
             </div>
           </div>
-          {visible.length === 0 && <p className="bit-empty">{entries.length === 0 ? "Todavía no hay entradas. Comparte la primera." : "No hay entradas con estos filtros."}</p>}
-          {visible.map((entry) => {
-            const [, label, seenLabel] = labelFor(entry.kind);
-            return <article className="bit-panel bit-entry" key={entry.id}>
-              <div className="bit-meta"><span>{label}</span><time dateTime={entry.date ?? entry.created}>{displayDate(entry.date ?? entry.created)}</time><span>{entry.own ? "Tú" : "Para ti"}</span></div>
-              <h3>{entry.title}</h3>
-              {entry.note && <p className="bit-note">{entry.note}</p>}
-              <ShareLink url={entry.url} />
-              {entry.replies.length > 0 && <div className="bit-replies">
-                <h4>Lo que nos dejó</h4>
-                {entry.replies.map((item) => <div key={item.id}><strong>{item.own ? "Tú" : "Tu compañero de bitácora"}</strong><p className="bit-note">{item.body}</p></div>)}
-              </div>}
-              {reply?.id === entry.id && <form className="bit-form" onSubmit={async (event) => {
-                event.preventDefault();
-                if (await write({ action: "reply", id: entry.id, body: reply.body }, "Respuesta guardada.")) setReply(null);
-              }}>
-                <label>Tu respuesta <textarea rows={3} value={reply.body} required maxLength={1400} onChange={(e) => setReply({ id: entry.id, body: e.target.value })} /></label>
-                <div className="bit-actions"><button className="bit-primary" disabled={busy}>Guardar respuesta</button><button type="button" className="bit-soft" onClick={() => setReply(null)}>Cancelar</button></div>
-              </form>}
-              <div className="bit-actions bit-entry-actions">
-                {!entry.own && <button className="bit-soft" disabled={busy} aria-pressed={entry.seen} onClick={() => void write({ action: "seen", id: entry.id, seen: !entry.seen }, entry.seen ? "Quedó pendiente." : "Marcada como descubierta.")}>{entry.seen ? "Marcar como pendiente" : seenLabel}</button>}
-                {reply?.id !== entry.id && <button className="bit-soft" disabled={busy} onClick={() => setReply({ id: entry.id, body: "" })}>Responder</button>}
-                {entry.own && <><button className="bit-soft" disabled={busy} onClick={() => edit(entry)}>Editar</button><button className="bit-soft" disabled={busy} onClick={() => setDeleteId(entry.id)}>Borrar</button></>}
-              </div>
-              {deleteId === entry.id && <div className="bit-confirm">
-                <p>¿Borrar esta entrada y sus respuestas?</p>
-                <div className="bit-actions"><button className="bit-primary" disabled={busy} onClick={async () => { if (await write({ action: "delete", id: entry.id }, "Entrada borrada.")) setDeleteId(""); }}>Sí, borrar</button><button className="bit-soft" onClick={() => setDeleteId("")}>Cancelar</button></div>
-              </div>}
-            </article>;
-          })}
         </section>
         <footer><button className="bit-soft" disabled={busy} onClick={() => void signOut()}>Cerrar sesión</button></footer>
       </>}

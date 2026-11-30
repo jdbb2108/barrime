@@ -1,5 +1,5 @@
 .bit-site {
-  --bit-paper: #f3ebe0;
+  --bit-paper: #f2eadf;
   --bit-card: #fffaf3;
   --bit-ink: #30251f;
   --bit-muted: #635349;
@@ -11,7 +11,7 @@
   color-scheme: light;
   font: 1rem/1.55 system-ui, sans-serif;
 }
-.bit-shell { width: min(100% - 2rem, 67rem); margin-inline: auto; padding-bottom: 3rem; }
+.bit-shell { width: min(100% - 3rem, 76rem); margin-inline: auto; padding-bottom: 3rem; }
 .bit-site :focus-visible { outline: 3px solid #637b9a; outline-offset: 3px; }
 .bit-top, .bit-hero, .bit-toolbar, .bit-meta, .bit-actions, .bit-top nav {
   display: flex; align-items: center; gap: .7rem; flex-wrap: wrap;
@@ -19,7 +19,7 @@
 .bit-top { justify-content: space-between; min-height: 4.5rem; padding-block: .75rem; }
 .bit-top nav a { padding: .45rem .6rem; color: var(--bit-muted); text-decoration: none; }
 .bit-top nav a[aria-current], .bit-top nav a:hover { color: var(--bit-blue); text-decoration: underline; text-underline-offset: .35rem; }
-.bit-mark, .bit-site h1, .bit-site h2, .bit-site h3 { font-family: Georgia, serif; font-weight: 400; }
+.bit-mark, .bit-site h1, .bit-site h2, .bit-site h3, .bit-site h4 { font-family: Georgia, serif; font-weight: 400; }
 .bit-mark { font-size: 1.65rem; letter-spacing: -.04em; }
 .bit-hero {
   justify-content: space-between; align-items: end; padding: clamp(1.65rem, 5vw, 4rem);
@@ -76,4 +76,88 @@
   .bit-top nav a { padding-inline: .28rem; font-size: .88rem; }
   .bit-grid { grid-template-columns: 1fr; }
   .bit-hero { align-items: start; }
+}
+
+.bit-mark span { color: #906449; font-size: 1rem; vertical-align: .14em; }
+.bit-top nav a[aria-current] { background: #e6d9cc; border-radius: .45rem; text-decoration: none; }
+.bit-hero { position: relative; isolation: isolate; overflow: hidden; display: grid; align-items: center; min-height: 24rem; background: radial-gradient(ellipse at 94% 90%, #5b544e, transparent 55%), radial-gradient(ellipse at 8% 0%, #4d3229, transparent 47%), linear-gradient(116deg, #2b201d 10%, #222e3c 69%, #1e3447); }
+.bit-hero-content { position: relative; z-index: 1; max-width: 39rem; }
+.bit-hero h1 { letter-spacing: -.08em; font-size: clamp(4rem, 10vw, 8.6rem); }
+.bit-hero p { color: #efdfce; }
+.bit-hero .bit-primary { margin-top: 1.55rem; }
+.bit-terrain { position: absolute; z-index: 0; pointer-events: none; inset: 0 0 0 44%; opacity: .92; }
+.bit-terrain i { width: 85%; height: 130%; position: absolute; left: 5%; top: -14%; border: 1px solid #e4c2a341; border-radius: 68% 32% 56% 44% / 57% 41% 59% 43%; transform: rotate(-35deg); }
+.bit-terrain i:nth-child(2) { transform: rotate(-35deg) scale(.86); }
+.bit-terrain i:nth-child(3) { transform: rotate(-35deg) scale(.73); }
+.bit-terrain i:nth-child(4) { transform: rotate(-35deg) scale(.60); }
+.bit-terrain i:nth-child(5) { transform: rotate(-35deg) scale(.47); }
+.bit-terrain b { position: absolute; border: 1px solid #f9d5b8; width: .6rem; height: .6rem; border-radius: 50%; background: #d8b38f; box-shadow: 0 0 0 .32rem #ffe1c22b, 0 0 1.2rem #f6cf9c; transform: translate(-50%, -50%); }
+.bit-terrain b:nth-of-type(1) { left: 34%; top: 69%; }
+.bit-terrain b:nth-of-type(2) { left: 54%; top: 46%; }
+.bit-terrain b:nth-of-type(3) { left: 68%; top: 23%; }
+.bit-terrain::after { content: ""; position: absolute; left: 36%; top: 46%; width: 31%; height: 10%; border-top: 1px dashed #e8c2a0; border-right: 1px dashed #e8c2a0; border-radius: 50%; transform: rotate(-41deg); }
+.bit-signin { max-width: 31rem; margin: 1.4rem auto 0; }
+.bit-signin p, .bit-state { margin: 0; color: var(--bit-muted); }
+.bit-state { margin-top: 1rem; }
+.bit-compose { margin-top: 1.4rem; }
+.bit-types legend { font-size: .95rem; font-weight: 600; margin-bottom: .4rem; }
+.bit-chips { display: flex; flex-wrap: wrap; gap: .45rem; }
+.bit-form label.bit-type { display: inline-flex; position: relative; cursor: pointer; }
+.bit-type input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.bit-type span { padding: .5rem .8rem; min-height: 2.75rem; border: 1px solid var(--bit-line); border-radius: 2rem; color: var(--bit-blue); }
+.bit-type input:focus-visible + span { outline: 3px solid #637b9a; outline-offset: 2px; }
+.bit-type input:checked + span { background: var(--bit-blue); color: white; border-color: var(--bit-blue); }
+.bit-next { margin-top: 1.35rem; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1rem; padding: 1rem clamp(1rem, 4vw, 1.65rem); border: 1px solid #c1cad2; background: #e5eaef; border-radius: .85rem; }
+.bit-next h2 { font: 650 .8rem/1.25 system-ui, sans-serif; color: #3a5069; }
+.bit-next p { margin: .18rem 0 0; font-family: Georgia, serif; font-size: clamp(1.25rem, 4vw, 1.75rem); line-height: 1.2; overflow-wrap: anywhere; }
+.bit-next-icon, .bit-stop-icon { display: grid; place-items: center; border-radius: 50%; color: #263b54; background: #dbe5ec; border: 1px solid #a5b7c6; }
+.bit-next-icon { width: 2.8rem; height: 2.8rem; font-size: 1.28rem; }
+.bit-route-layout { display: grid; grid-template-columns: minmax(12rem, 16.5rem) minmax(0, 1fr); align-items: start; gap: clamp(1.25rem, 4vw, 3.5rem); }
+.bit-controls { position: sticky; top: 1rem; padding: .9rem; display: grid; gap: .9rem; border: 1px solid var(--bit-line); border-radius: .85rem; background: #ece2d5; }
+.bit-controls label { display: grid; gap: .25rem; font-weight: 600; font-size: .88rem; }
+.bit-controls label > * { width: 100%; }
+.bit-segment { display: grid; grid-template-columns: auto 1fr; gap: .3rem; padding: .25rem; border-radius: .5rem; background: #e4d7c8; }
+.bit-segment button { min-height: 2.75rem; border: 0; border-radius: .35rem; padding: .38rem .45rem; color: var(--bit-blue); background: transparent; font: 600 .8rem/1.2 system-ui, sans-serif; cursor: pointer; }
+.bit-segment button[aria-pressed="true"] { background: #fff9f0; box-shadow: 0 1px 3px #30251f20; }
+.bit-segment button span { margin-left: .15rem; font-variant-numeric: tabular-nums; }
+.bit-timeline { margin-top: 2.75rem; }
+.bit-toolbar { align-items: center; margin-bottom: 1.25rem; }
+.bit-month { position: relative; }
+.bit-month + .bit-month { margin-top: .85rem; }
+.bit-route ol { list-style: none; margin: 0; padding: 0; }
+.bit-month .bit-month-title { position: relative; min-height: 2.15rem; margin: 0 0 .75rem; padding: .45rem 0 .3rem 3.45rem; font: 700 .82rem/1.4 system-ui, sans-serif; text-transform: capitalize; color: var(--bit-blue); letter-spacing: .025em; scroll-margin-top: 1rem; }
+.bit-month-title::before { content: ""; position: absolute; left: 1.13rem; top: .75rem; width: .48rem; height: .48rem; border-radius: 50%; background: #996e51; box-shadow: 0 0 0 .28rem #e2cfbe; }
+.bit-month::before { content: ""; position: absolute; top: 1rem; bottom: -.9rem; left: 1.34rem; border-left: 1px dashed #a1856c; }
+.bit-month:last-child::before { bottom: 2.15rem; }
+.bit-stop { position: relative; padding-left: 3.45rem; margin-bottom: .85rem; }
+.bit-stop-icon { position: absolute; left: .17rem; top: 1rem; width: 2.35rem; height: 2.35rem; font-size: 1.18rem; box-shadow: 0 0 0 4px var(--bit-paper); }
+.bit-stop-icon[data-kind="recuerdo"], .bit-stop-icon[data-kind="carta"] { background: #ebd6c3; border-color: #b3987f; color: #69452f; }
+.bit-entry { margin: 0; border: 1px solid var(--bit-line); box-shadow: 0 3px 10px #56351b0b; scroll-margin-top: 1.25rem; }
+.bit-entry[data-pending="true"] { border-color: #99acbf; }
+.bit-entry[data-kind="carta"], .bit-entry[data-kind="recuerdo"] { background: #fff6eb; }
+.bit-entry h4 { font-size: clamp(1.5rem, 4vw, 2.35rem); line-height: 1.1; margin: .75rem 0 .6rem; overflow-wrap: anywhere; }
+.bit-entry h5 { font: 650 .9rem/1.3 system-ui, sans-serif; margin: 0 0 .6rem; }
+.bit-meta { gap: .45rem .75rem; }
+.bit-entry[data-pending="true"] .bit-meta span:last-child { color: var(--bit-blue); font-weight: 700; }
+.bit-text-button { background: none; border: 0; font: 650 .9rem/1.3 system-ui, sans-serif; color: var(--bit-blue); cursor: pointer; padding: .45rem 0; min-height: 2.75rem; text-decoration: underline; text-underline-offset: .23em; }
+.bit-empty { border: 1px dashed #a99077; padding: clamp(1rem, 4vw, 2rem); background: #f5ede2; }
+.bit-empty p { margin: 0 0 1rem; }
+@media (max-width: 47rem) {
+  .bit-shell { width: calc(100% - 1.5rem); }
+  .bit-hero { min-height: 17rem; }
+  .bit-terrain { left: 37%; opacity: .4; }
+  .bit-route-layout { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .bit-controls { position: static; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .75rem; }
+  .bit-segment { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 31rem) {
+  .bit-hero { padding: 1.45rem 1.15rem; }
+  .bit-hero h1 { font-size: clamp(3.2rem, 14vw, 4.75rem); }
+  .bit-next { gap: .65rem; grid-template-columns: auto minmax(0, 1fr); }
+  .bit-next .bit-soft { grid-column: 2; justify-self: start; }
+  .bit-stop { padding-left: 2.35rem; }
+  .bit-stop-icon { left: 0; width: 1.7rem; height: 1.7rem; font-size: .86rem; }
+  .bit-month::before { left: .81rem; }
+  .bit-month .bit-month-title { padding-left: 2.35rem; }
+  .bit-month-title::before { left: .60rem; }
 }
