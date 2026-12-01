@@ -17,10 +17,11 @@ type Kind = typeof kinds[number][0];
 type Entry = {
   id: string; kind: Kind; title: string; note: string; url: string; date: string | null;
   created: string; seen: boolean; own: boolean;
+  photo?: string | null;
   replies: { id: string; own: boolean; body: string; created: string }[];
 };
 type View = "loading" | "signin" | "ready" | "error";
-type Draft = { id?: string; kind: Kind; title: string; note: string; url: string; date: string };
+type Draft = { id?: string; kind: Kind; title: string; note: string; url: string; date: string; photo?: string | null; savedPhoto?: string };
 const blank: Draft = { kind: "otro", title: "", note: "", url: "", date: "" };
 const day = new Intl.DateTimeFormat("es-CO", { day: "numeric", month: "short", timeZone: "America/Bogota" });
 const month = new Intl.DateTimeFormat("es-CO", { month: "long", year: "numeric", timeZone: "America/Bogota" });
@@ -46,6 +47,38 @@ function groupByMonth(entries: Entry[]) {
     byKey.set(key, group);
   }
   return Array.from(byKey.values());
+}
+
+function photoUrl(id: string, version: string) {
+  return "/api/mari/bitacora?photo=" + encodeURIComponent(id) + "&v=" + encodeURIComponent(version);
+}
+
+async function preparePhoto(file: File) {
+  if (!file.type.startsWith("image/") || file.size > 20_000_000) {
+    throw new Error("Elige una imagen de hasta 20 MB.");
+  }
+  const url = URL.createObjectURL(file);
+  try {
+    const source = new window.Image();
+    source.src = url;
+    await source.decode();
+    const scale = Math.min(1, 1400 / Math.max(source.naturalWidth, source.naturalHeight));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(source.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(source.naturalHeight * scale));
+    const context = canvas.getContext("2d", { alpha: false });
+    if (!context) throw new Error("No pudimos preparar la foto.");
+    context.fillStyle = "#fff";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(source, 0, 0, canvas.width, canvas.height);
+    for (const quality of [0.82, 0.66, 0.48]) {
+      const data = canvas.toDataURL("image/jpeg", quality).split(",")[1];
+      if (data?.startsWith("/9j/") && data.length <= 800_000) return data;
+    }
+    throw new Error("La foto es demasiado pesada. Prueba con una más pequeña.");
+  } finally {
+    URL.revokeObjectURL(url);
+  }
 }
 
 function labelFor(kind: Kind) {
@@ -78,6 +111,8 @@ export default function Bitacora() {
   const [deleteId, setDeleteId] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [preparingPhoto, setPreparingPhoto] = useState(false);
+  const [photoError, setPhotoError] = useState("");
 
   async function load() {
     try {
@@ -158,12 +193,27 @@ export default function Bitacora() {
     } finally { setBusy(false); }
   }
 
+  async function attachPhoto(file: File) {
+    setPreparingPhoto(true);
+    setPhotoError("");
+    try {
+      const photo = await preparePhoto(file);
+      setDraft((current) => current?.kind === "recuerdo" ? { ...current, photo } : current);
+    } catch (error) {
+      setPhotoError(error instanceof Error && !(error instanceof DOMException) ? error.message : "No pudimos abrir la imagen. Prueba con JPG, PNG o WebP.");
+    } finally {
+      setPreparingPhoto(false);
+    }
+  }
+
   function edit(entry: Entry) {
-    setDraft({ id: entry.id, kind: entry.kind, title: entry.title, note: entry.note, url: entry.url, date: entry.date ?? "" });
+    setPhotoError("");
+    setDraft({ id: entry.id, kind: entry.kind, title: entry.title, note: entry.note, url: entry.url, date: entry.date ?? "", savedPhoto: entry.photo ?? undefined });
     window.requestAnimationFrame(() => document.getElementById("bit-title")?.focus());
   }
 
   function compose(kind: Kind = "otro") {
+    setPhotoError("");
     setDraft({ ...blank, kind });
     window.requestAnimationFrame(() => document.getElementById("bit-title")?.focus());
   }
@@ -187,6 +237,8 @@ export default function Bitacora() {
   );
   const groups = groupByMonth(visible);
   const next = pending[0];
+  const previewUrl = draft?.photo ? "data:image/jpeg;base64," + draft.photo
+    : draft?.photo === undefined && draft?.id && draft.savedPhoto ? photoUrl(draft.id, draft.savedPhoto) : "";
 
   function openNext(entry: Entry) {
     setSearch("");
@@ -236,6 +288,7 @@ export default function Bitacora() {
       {view === "ready" && <>
         {draft && <form className="bit-panel bit-form bit-compose" onSubmit={async (event) => {
           event.preventDefault();
+          if (preparingPhoto) return;
           if (await write({ ...draft, action: draft.id ? "edit" : "create", date: draft.date || null }, draft.id ? "Cambios guardados." : "Ya está en la bitácora.")) {
             setDraft(null);
             setSearch("");
@@ -245,12 +298,12 @@ export default function Bitacora() {
           }
         }}>
           <h2>{draft.id ? "Editar entrada" : "Compartir algo"}</h2>
-          <fieldset disabled={busy}>
+          <fieldset disabled={busy || preparingPhoto}>
             <fieldset className="bit-types">
               <legend>Tipo de entrada</legend>
               <div className="bit-chips">
                 {kinds.map(([id, label]) => <label className="bit-type" key={id}>
-                  <input type="radio" name="kind" value={id} checked={draft.kind === id} onChange={() => setDraft({ ...draft, kind: id })} />
+                  <input type="radio" name="kind" value={id} checked={draft.kind === id} onChange={() => { setPhotoError(""); setDraft({ ...draft, kind: id }); }} />
                   <span><b aria-hidden="true">{symbols[id]}</b> {label}</span>
                 </label>)}
               </div>
@@ -261,6 +314,23 @@ export default function Bitacora() {
               <label>Fecha del recuerdo (opcional) <input type="date" value={draft.date} onChange={(e) => setDraft({ ...draft, date: e.target.value })} /></label>
             </div>
             <label>{draft.kind === "carta" ? "Tu carta" : "Tu nota"} <textarea rows={draft.kind === "carta" ? 9 : 4} maxLength={10000} value={draft.note} onChange={(e) => setDraft({ ...draft, note: e.target.value })} /></label>
+            {draft.kind === "recuerdo" && <div className="bit-photo-picker">
+              <label>Foto del recuerdo (opcional)
+                <input type="file" accept="image/*" onChange={(event) => {
+                  const file = event.currentTarget.files?.[0];
+                  event.currentTarget.value = "";
+                  if (file) void attachPhoto(file);
+                }} />
+              </label>
+              {preparingPhoto && <p role="status">Preparando la foto…</p>}
+              {photoError && <p role="alert">{photoError}</p>}
+              {previewUrl && <div className="bit-photo-preview">
+                {/* The preview can be a local data URL or a private authenticated image. */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={previewUrl} alt="Vista previa de la foto del recuerdo" />
+                <button type="button" className="bit-soft" onClick={() => { setPhotoError(""); setDraft({ ...draft, photo: null }); }}>Quitar foto</button>
+              </div>}
+            </div>}
             <div className="bit-actions"><button className="bit-primary">{draft.id ? "Guardar cambios" : "Compartir"}</button><button type="button" className="bit-soft" onClick={() => setDraft(null)}>Cancelar</button></div>
           </fieldset>
         </form>}
@@ -312,6 +382,11 @@ export default function Bitacora() {
                         {longNote && <button className="bit-text-button" aria-expanded={expanded} aria-controls={"bit-note-" + entry.id} onClick={() => setExpandedEntry(expanded ? "" : entry.id)}>
                           {expanded ? "Ver menos" : entry.kind === "carta" ? "Leer la carta" : "Leer la nota completa"}
                         </button>}
+                        {entry.photo && <a className="bit-memory-photo" href={photoUrl(entry.id, entry.photo)} target="_blank" rel="noopener" aria-label={"Abrir foto de " + entry.title}>
+                          {/* The browser must send Mari’s session cookie when fetching the photo. */}
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={photoUrl(entry.id, entry.photo)} alt={"Foto del recuerdo: " + entry.title} loading="lazy" decoding="async" />
+                        </a>}
                         <ShareLink url={entry.url} />
                         {entry.replies.length > 0 && <div className="bit-replies">
                           <h5>Lo que nos dejó</h5>

@@ -1,8 +1,9 @@
-import { NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { config, response, sameOrigin, supabase, withUser } from "../supabase";
 
 export const dynamic = "force-dynamic";
 
+const photoLimit = 800_000;
 const kinds = ["cancion", "podcast", "libro", "carta", "recuerdo", "otro"];
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 
@@ -32,8 +33,19 @@ function failure(status: number) {
 export async function GET(request: NextRequest) {
   const cfg = config();
   if (!cfg) return response({ error: "La bitácora todavía no está conectada." }, 503);
+  const photoId = request.nextUrl.searchParams.get("photo");
+  if (photoId !== null && !uuid.test(photoId)) return response({ error: "Foto inválida." }, 400);
   try {
     return await withUser(request, cfg, async (token) => {
+      if (photoId) {
+        const result = await supabase(cfg, token, "/rest/v1/mari_bitacora_entries?select=photo_jpeg&id=eq." + photoId);
+        if (!result.ok) return failure(result.status);
+        const rows = await result.json() as { photo_jpeg: string | null }[];
+        if (!rows[0]?.photo_jpeg) return response({ error: "Foto no disponible." }, 404);
+        return new NextResponse(Uint8Array.from(Buffer.from(rows[0].photo_jpeg, "base64")), {
+          headers: { "Content-Type": "image/jpeg", "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" },
+        });
+      }
       const result = await supabase(cfg, token, "/rest/v1/rpc/mari_bitacora_snapshot");
       if (!result.ok) return failure(result.status);
       const snapshot = await result.json();
@@ -48,7 +60,7 @@ export async function POST(request: NextRequest) {
   if (!cfg) return failure(503);
   try {
     const raw = await request.text();
-    if (raw.length > 16000) return response({ error: "El texto supera el tamaño permitido." }, 413);
+    if (raw.length > photoLimit + 80_000) return response({ error: "La entrada supera el tamaño permitido." }, 413);
     const body = JSON.parse(raw) as Record<string, unknown> | null;
     if (!body) return response({ error: "Acción inválida." }, 400);
     const { action, id } = body;
@@ -59,7 +71,13 @@ export async function POST(request: NextRequest) {
     if (action === "create" || action === "edit") {
       const values = validateEntry(body);
       if (!values) return response({ error: "Revisa el título, el texto, la fecha y el enlace." }, 400);
-      data = values;
+      const photo = body.photo;
+      if (photo !== undefined && photo !== null &&
+          (values.kind !== "recuerdo" || typeof photo !== "string" || photo.length > photoLimit ||
+            photo.length % 4 !== 0 || !photo.startsWith("/9j/") || !/^[A-Za-z0-9+/]+={0,2}$/.test(photo))) {
+        return response({ error: "La foto debe ser JPEG y pesar menos de 600 KB una vez preparada." }, 400);
+      }
+      data = values.kind === "recuerdo" && photo === undefined ? values : { ...values, photo_jpeg: values.kind === "recuerdo" ? photo : null };
       path = entry;
       method = "POST";
       if (action === "edit") {

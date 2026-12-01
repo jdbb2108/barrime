@@ -221,3 +221,32 @@
   .bit-hero .bit-top nav a { font-size: .79rem; padding-inline: .44rem; }
   .bit-hero .bit-mark { font-size: 1.3rem; }
 }
+
+.bit-photo-picker {
+  display: grid;
+  gap: .6rem;
+  padding: .8rem;
+  border: 1px dashed var(--bit-line);
+  border-radius: .65rem;
+}
+.bit-photo-picker input::file-selector-button {
+  margin-right: .6rem;
+  padding: .4rem .55rem;
+  color: white;
+  background: var(--bit-blue);
+  border: 0;
+  border-radius: .35rem;
+  cursor: pointer;
+}
+.bit-photo-picker p { margin: 0; }
+.bit-photo-preview { display: flex; flex-wrap: wrap; gap: .7rem; align-items: flex-start; }
+.bit-photo-preview img { width: min(100%, 12rem); max-height: 11rem; object-fit: contain; border-radius: .45rem; }
+.bit-memory-photo { display: block; margin-block: .8rem; width: fit-content; max-width: 100%; }
+.bit-memory-photo img {
+  display: block;
+  max-width: 100%;
+  max-height: min(70vh, 32rem);
+  border-radius: .65rem;
+  background: var(--bit-paper);
+  object-fit: contain;
+}
