@@ -155,7 +155,8 @@ const kcal = (amount: number) => number.format(amount) + " kcal";
 const measure = (amount: number, unit: string) => number.format(amount) + " " + unit;
 const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
 
-const servingTolerance = .20;
+const servingVariationPercent = 10;
+const servingTolerance = servingVariationPercent / 100;
 
 type KitchenMeasure = { amount: number; singular: string; plural: string; step?: number };
 const cup = (amount: number): KitchenMeasure => ({ amount, singular: "taza", plural: "tazas" });
@@ -299,7 +300,7 @@ function FoodExchange({ entry, current, choice, change, factor = 1 }: {
   const selected = choice?.option ?? "";
   const changed = current.name !== original.name || Math.abs(current.amount - original.amount) > .01;
   const alternatives = entry.options.map((reference, index) => ({ index, option: equivalentPortion(original.kcal, reference) }));
-  const sizes = [-20, 0, 20].map((adjustment) => ({
+  const sizes = [-servingVariationPercent, 0, servingVariationPercent].map((adjustment) => ({
     adjustment, serving: resolve(entry, { ...choice, option: selected, adjustment }, factor),
   }));
   const distinctSizes = sizes.filter(({ adjustment, serving }) => adjustment === 0 || Math.abs(serving.amount - sizes[1].serving.amount) > .01);
