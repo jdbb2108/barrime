@@ -9,6 +9,39 @@ const scaleMacros = (macros: Macros | undefined, factor: number): Macros | undef
   macros && [macros[0] * factor, macros[1] * factor, macros[2] * factor];
 
 const nutrients: Record<string, { basis: number; values: Macros; note?: string }> = {
+  "Yuca cocida": { basis: 100, values: [0.7, 36.6, 0.2] },
+  "Batata cocida": { basis: 100, values: [1.37, 17.7, 0.14] },
+  "Mazorca dulce cocida (solo granos)": { basis: 100, values: [3.41, 20.98, 1.5] },
+  "Arroz integral cocido": { basis: 100, values: [2.74, 25.6, 0.97] },
+  "Pasta cocida sin salsa": { basis: 100, values: [5.8, 30.86, 0.93] },
+  "Quinua cocida": { basis: 100, values: [4.4, 21.3, 1.92] },
+  "Arroz con fríjol rojo (mitad y mitad)": { basis: 100, values: [5.68, 25.49, 0.39], note: "Mitad arroz cocido y mitad fríjol cocido y escurrido por peso, sin aceite añadido." },
+  "Pan integral": { basis: 100, values: [12.4, 42.7, 3.5] },
+  "Pan blanco": { basis: 100, values: [8.85, 49.42, 3.33] },
+  "Arepa de maíz asada sin relleno": { basis: 100, values: [4.1, 36.3, 0] },
+  "Atún en agua escurrido": { basis: 100, values: [24.2, 0.9, 3] },
+  "Trucha a la plancha": { basis: 100, values: [23.8, 0, 7.4] },
+  "Carne molida de res 90 % magra cocida": { basis: 100, values: [25.2, 0, 10.7] },
+  "Sardinas en aceite escurridas": { basis: 100, values: [24.6, 0, 11.5] },
+  "Banano": { basis: 100, values: [1.1, 22.8, 0.3] },
+  "Mango": { basis: 100, values: [0.8, 15, 0.4] },
+  "Mandarina": { basis: 100, values: [0.81, 13.34, 0.31] },
+  "Naranja": { basis: 100, values: [0.9, 11.8, 0.1] },
+  "Sandía": { basis: 100, values: [0.6, 7.6, 0.2] },
+  "Melón cantalupo": { basis: 100, values: [0.84, 8.16, 0.19] },
+  "Pera": { basis: 100, values: [0.4, 15.2, 0.1] },
+  "Habichuelas cocidas": { basis: 100, values: [1.89, 7.88, 0.28] },
+  "Repollo cocido": { basis: 100, values: [1.27, 5.51, 0.06] },
+  "Remolacha cocida": { basis: 100, values: [1.5, 10.1, 0.2] },
+  "Zanahoria cocida": { basis: 100, values: [0.76, 8.22, 0.18] },
+  "Yogur natural bajo en grasa": { basis: 100, values: [5.25, 7.04, 1.55] },
+  "Leche semidescremada (1 % grasa)": { basis: 100, values: [3.37, 4.99, 0.97] },
+  "Leche descremada": { basis: 100, values: [3.37, 4.96, 0.08] },
+  "Mozzarella parcialmente descremada": { basis: 100, values: [24.26, 2.77, 15.92] },
+  "Queso blanco fresco": { basis: 100, values: [17.5, 0.3, 25.5] },
+  "Huevo entero pesado antes de cocinar": { basis: 100, values: [12.56, 0.72, 9.51] },
+  "Maní tostado sin sal": { basis: 100, values: [24.35, 21.26, 49.66] },
+  "Nueces": { basis: 100, values: [15.23, 13.71, 65.21] },
   "Arroz blanco cocido": { basis: 100, values: [2.69, 28.17, .28] },
   "Papa criolla cruda": { basis: 100, values: [2.2, 21.1, .1] },
   "Plátano maduro cocido": { basis: 100, values: [.8, 30.1, .2] },
@@ -57,51 +90,63 @@ function food(name: string, amount: number, kcal: number, unit = "g"): Food {
   return { name, amount, kcal, unit, macros: ref && scaleMacros(ref.values, amount / ref.basis), note: ref?.note };
 }
 const per100 = (name: string, kcal: number, unit = "g") => food(name, 100, kcal, unit);
+const cookedRice = food("Arroz blanco cocido", 160, 206);
+const rawPotato = food("Papa criolla cruda", 180, 173);
+const dryOats = food("Avena Quaker seca", 30, 105);
+const moteArepa = food("Arepa de mote Sonsoneña", 104, 130);
 const starches = [
-  food("Arroz blanco cocido", 160, 206), food("Papa criolla cruda", 180, 173), per100("Plátano maduro cocido", 130),
-  food("Avena Quaker seca", 30, 105), food("Arepa de mote Sonsoneña", 104, 130),
+  per100("Yuca cocida", 157), per100("Batata cocida", 76), per100("Mazorca dulce cocida (solo granos)", 96), per100("Arroz integral cocido", 123), per100("Pasta cocida sin salsa", 158), per100("Quinua cocida", 120), per100("Arroz con fríjol rojo (mitad y mitad)", 128),
+  cookedRice, rawPotato, per100("Plátano maduro cocido", 130), dryOats, moteArepa,
   per100("Fríjol rojo cocido", 127), per100("Fríjol negro cocido", 132), per100("Lentejas cocidas", 116), per100("Garbanzos cocidos", 164),
 ];
+const breakfastStarches = [per100("Pan integral", 252), per100("Pan blanco", 266), per100("Arepa de maíz asada sin relleno", 162), ...starches];
 const proteins = [
+  per100("Atún en agua escurrido", 127), per100("Trucha a la plancha", 168), per100("Carne molida de res 90 % magra cocida", 204), per100("Sardinas en aceite escurridas", 208),
   per100("Tilapia cocida", 128), per100("Atún fresco cocido", 130), per100("Bacalao cocido", 105),
   per100("Salmón cocido", 206), per100("Pechuga de pavo asada", 147), per100("Lomo de cerdo cocido", 143),
 ];
-const fruit = [per100("Fresas", 32), per100("Papaya", 43), per100("Piña", 50), per100("Arándanos", 57), per100("Manzana con piel", 52)];
-const greens = [per100("Brócoli cocido", 35), food("Pepino 80 g + tomate 100 g + aguacate 10 g", 1, 46, "porción")];
+const fruit = [per100("Fresas", 32), per100("Banano", 89), per100("Mango", 60), per100("Mandarina", 53), per100("Naranja", 47), per100("Sandía", 30), per100("Melón cantalupo", 34), per100("Pera", 57), per100("Papaya", 43), per100("Piña", 50), per100("Arándanos", 57), per100("Manzana con piel", 52)];
+const greens = [per100("Brócoli cocido", 35), per100("Habichuelas cocidas", 35), per100("Repollo cocido", 23), per100("Remolacha cocida", 53), per100("Zanahoria cocida", 35), food("Pepino 80 g + tomate 100 g + aguacate 10 g", 1, 46, "porción")];
 const lowFatCheese = food("Queso blanco bajo en grasa Colanta", 28, 80);
 const greek = per100("Yogur griego natural descremado", 59);
 const kefir = food("Kéfir Lifeway natural bajo en grasa", 240, 110, "ml");
 const cottage = per100("Queso cottage al 2 %", 81);
 const avocado = per100("Aguacate", 160);
 const clara = per100("Claras líquidas", 52);
+const plainYogurt = per100("Yogur natural bajo en grasa", 63);
+const lowFatMilk = per100("Leche semidescremada (1 % grasa)", 42);
+const skimMilk = per100("Leche descremada", 34);
+const mozzarella = per100("Mozzarella parcialmente descremada", 254);
+const freshCheese = per100("Queso blanco fresco", 301);
+const wholeEgg = per100("Huevo entero pesado antes de cocinar", 143);
 type Item = { id: string; base: Food; options: Food[] };
 const item = (id: string, base: Food, options: Food[]): Item => ({ id, base, options: options.filter((option) => option.name !== base.name) });
 const salad = food("Ensalada con aguacate", 1, 45, "taza");
 const mainMeals = [
   { id: "desayuno", name: "Desayuno", items: [
-    item("claras", food("Claras de huevo", 6, 103, "unidades"), [clara, greek, cottage]),
-    item("huevo", food("Huevo cocido", 1, 77, "unidad"), [food("Claras + aceite de oliva", 1, 79, "porción de 2 claras + 5 g de aceite"), cottage]),
-    item("cuajada", food("Cuajada Latti", 20, 53), [lowFatCheese, cottage]),
+    item("claras", food("Claras de huevo", 6, 103, "unidades"), [clara, greek, cottage, wholeEgg]),
+    item("huevo", food("Huevo cocido", 1, 77, "unidad"), [food("Claras + aceite de oliva", 1, 79, "porción de 2 claras + 5 g de aceite"), wholeEgg, cottage, mozzarella]),
+    item("cuajada", food("Cuajada Latti", 20, 53), [lowFatCheese, cottage, mozzarella, freshCheese]),
     item("fresas", fruit[0], fruit),
-    item("avena", starches[3], starches),
+    item("avena", dryOats, breakfastStarches),
   ] },
   { id: "almuerzo", name: "Almuerzo", items: [
     item("pollo-almuerzo", food("Pechuga de pollo asada", 130, 213), proteins),
-    item("papa", starches[1], starches),
+    item("papa", rawPotato, starches),
     item("ensalada-almuerzo", salad, greens),
   ] },
   { id: "cena", name: "Cena", items: [
     item("pollo-cena", food("Pechuga de pollo asada", 100, 164), proteins),
-    item("arepa", starches[4], starches),
+    item("arepa", moteArepa, breakfastStarches),
     item("ensalada-cena", salad, greens),
   ] },
 ];
 const snacks = [
-  item("yogur", food("Yogur griego Seletti", 250, 225), [greek, cottage, per100("Yogur griego natural entero", 97)]),
+  item("yogur", food("Yogur griego Seletti", 250, 225), [greek, plainYogurt, cottage, per100("Yogur griego natural entero", 97)]),
   item("manzana", food("Manzana verde registrada", 1, 39, "porción"), fruit),
-  item("maranon", food("Marañón Nuthos", 30, 179), [per100("Almendras naturales", 579), per100("Mantequilla de maní", 598), avocado, lowFatCheese]),
-  item("kefir", food("Kéfir San Martín", 220, 74), [kefir, greek]),
-  item("arroz", starches[0], starches),
+  item("maranon", food("Marañón Nuthos", 30, 179), [per100("Almendras naturales", 579), per100("Mantequilla de maní", 598), avocado, lowFatCheese, per100("Maní tostado sin sal", 587), per100("Nueces", 654)]),
+  item("kefir", food("Kéfir San Martín", 220, 74), [kefir, plainYogurt, greek, lowFatMilk, skimMilk]),
+  item("arroz", cookedRice, starches),
 ];
 const number = new Intl.NumberFormat("es-CO", { maximumFractionDigits: 1 });
 const kcal = (amount: number) => number.format(amount) + " kcal";
