@@ -6,6 +6,7 @@ import nutritionCover from "./nutricion/portada.png";
 import trainingCover from "./ejercicio/portada.png";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Nutrition from "./Nutrition";
+import FlexibleMenu from "./FlexibleMenu";
 import Training from "./Training";
 import { blankWorkspace, mergeWorkspace, parseWorkspace, storageKey, today, type Workspace } from "./data";
 
@@ -306,6 +307,7 @@ export default function MariWorkspace({ area }: { area: Area }) {
             <div className="mari-hero-actions">
               {showSignin ? <a className="mari-primary" href="#mari-signin">Iniciar sesión <span aria-hidden="true">↓</span></a> : canOpen && <>
                 <a className="mari-primary" href="#mari-content">{editorArea ? "Ver mi plan" : "Ver mi rutina"} <span aria-hidden="true">↓</span></a>
+                {editorArea && <a className="mari-hero-link" href="#mari-flex">Menú flexible</a>}
                 {hasHistory && <a className="mari-hero-link" href="#mari-history">{editorArea ? "Versiones del plan" : "Historial de sesiones"}</a>}
               </>}
             </div>
@@ -345,7 +347,7 @@ export default function MariWorkspace({ area }: { area: Area }) {
         {mode === "loading" && <p className="mari-notice">Cargando tu cuaderno…</p>}
         {data && (mode === "local" || mode === "cloud") && (
           <fieldset id="mari-content" className="mari-content" disabled={busy || needsSignin}>
-            {editorArea ? <Nutrition data={data} update={update} /> : <Training data={data} update={update} />}
+            {editorArea ? <><Nutrition data={data} update={update} /><FlexibleMenu /></> : <Training data={data} update={update} />}
           </fieldset>
         )}
       </div>

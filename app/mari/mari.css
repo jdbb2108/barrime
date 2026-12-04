@@ -257,3 +257,25 @@
   .mari-header a { padding-inline: .44rem; }
   .mari-settings-menu { position: static; margin-top: .35rem; }
 }
+
+.mari-flex { margin-top: 1.5rem; scroll-margin-top: 1rem; }
+.mari-flex-heading { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: .85rem; }
+.mari-flex-heading p, .mari-flex-guide, .mari-flex-free p, .mari-flex-snack p { margin: .35rem 0; color: var(--mari-sub); }
+.mari-flex-total { display: grid; border-radius: .7rem; background: var(--mari-tint); padding: .55rem .85rem; }
+.mari-flex-total strong { color: var(--mari-accent); font: 400 clamp(1.35rem, 3vw, 2rem)/1.15 Georgia, serif; }
+.mari-flex-switch { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: .8rem; }
+.mari-flex-free, .mari-flex-custom { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); align-items: end; gap: .6rem; padding: .7rem; border: 1px solid var(--mari-line); border-radius: .65rem; background: var(--mari-tint); }
+.mari-flex-free p, .mari-flex-custom small { grid-column: 1 / -1; }
+.mari-flex-meal { margin-block: .6rem; padding-inline: .7rem; border: 1px solid var(--mari-line); border-radius: .65rem; }
+.mari-flex-meal > summary { cursor: pointer; padding-block: .65rem; }
+.mari-flex-meal > summary span { margin-left: .6rem; color: var(--mari-accent); }
+.mari-flex-food { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; align-items: end; }
+.mari-flex-custom { grid-column: 1 / -1; }
+.mari-flex-snack { border-top: 1px solid var(--mari-line); margin-top: 1.2rem; padding-top: .8rem; }
+.mari-flex-snack h3 { margin: 0; font: 400 1.35rem/1.2 Georgia, serif; }
+.mari-flex-takes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: .5rem; }
+.mari-flex-takes > div, .mari-flex-distribute fieldset { padding: .6rem; border-radius: .55rem; background: var(--mari-tint); }
+.mari-flex-takes ul { padding-left: 1.05rem; margin-block: .3rem 0; }
+.mari-flex-distribute fieldset { min-width: 0; display: flex; flex-wrap: wrap; gap: .55rem; border: 0; margin: .55rem 0; }
+.mari-flex-distribute input { max-width: 7rem; }
+@media (max-width: 38rem) { .mari-flex-food { grid-template-columns: 1fr; } }
