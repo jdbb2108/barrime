@@ -39,7 +39,8 @@ const nutrients: Record<string, { basis: number; values: Macros; note?: string }
   "Leche descremada": { basis: 100, values: [3.37, 4.96, 0.08] },
   "Mozzarella parcialmente descremada": { basis: 100, values: [24.26, 2.77, 15.92] },
   "Queso blanco fresco": { basis: 100, values: [17.5, 0.3, 25.5] },
-  "Huevo entero pesado antes de cocinar": { basis: 100, values: [12.56, 0.72, 9.51] },
+  "Huevo entero": { basis: 1, values: [6.28, .36, 4.76] },
+  "Huevo entero con dos claras": { basis: 1, values: [13.49, 1.04, 5.42] },
   "Maní tostado sin sal": { basis: 100, values: [24.35, 21.26, 49.66] },
   "Nueces": { basis: 100, values: [15.23, 13.71, 65.21] },
   "Arroz blanco cocido": { basis: 100, values: [2.69, 28.17, .28] },
@@ -118,13 +119,14 @@ const lowFatMilk = per100("Leche semidescremada (1 % grasa)", 42);
 const skimMilk = per100("Leche descremada", 34);
 const mozzarella = per100("Mozzarella parcialmente descremada", 254);
 const freshCheese = per100("Queso blanco fresco", 301);
-const wholeEgg = per100("Huevo entero pesado antes de cocinar", 143);
+const wholeEgg = food("Huevo entero", 1, 72, "unidad");
+const eggAndWhites = food("Huevo entero con dos claras", 1, 111, "porción");
 type Item = { id: string; base: Food; options: Food[] };
 const item = (id: string, base: Food, options: Food[]): Item => ({ id, base, options: options.filter((option) => option.name !== base.name) });
 const salad = food("Ensalada con aguacate", 1, 45, "taza");
 const mainMeals = [
   { id: "desayuno", name: "Desayuno", items: [
-    item("claras", food("Claras de huevo", 6, 103, "unidades"), [clara, greek, cottage, wholeEgg]),
+    item("claras", food("Claras de huevo", 6, 103, "unidades"), [clara, eggAndWhites, greek, cottage]),
     item("huevo", food("Huevo cocido", 1, 77, "unidad"), [food("Claras + aceite de oliva", 1, 79, "porción de 2 claras + 5 g de aceite"), wholeEgg, cottage, mozzarella]),
     item("cuajada", food("Cuajada Latti", 20, 53), [lowFatCheese, cottage, mozzarella, freshCheese]),
     item("fresas", fruit[0], fruit),
@@ -153,8 +155,101 @@ const kcal = (amount: number) => number.format(amount) + " kcal";
 const measure = (amount: number, unit: string) => number.format(amount) + " " + unit;
 const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
 
-export function equivalentPortion(target: number, reference: Food): Food {
-  return scaleFood(reference, target / reference.kcal);
+const servingTolerance = .20;
+
+type KitchenMeasure = { amount: number; singular: string; plural: string; step?: number };
+const cup = (amount: number): KitchenMeasure => ({ amount, singular: "taza", plural: "tazas" });
+const tbsp = (amount: number): KitchenMeasure => ({ amount, singular: "cucharada rasa", plural: "cucharadas rasas" });
+const glass = (amount: number): KitchenMeasure => ({ amount, singular: "vaso de referencia", plural: "vasos de referencia" });
+const slice = (amount: number): KitchenMeasure => ({ amount, singular: "tajada", plural: "tajadas", step: .5 });
+const kitchen: Record<string, KitchenMeasure[]> = {
+  "Arroz blanco cocido": [cup(158), tbsp(9.9)],
+  "Arroz integral cocido": [cup(202), tbsp(12.6)],
+  "Fríjol rojo cocido": [cup(177), tbsp(11.1)],
+  "Fríjol negro cocido": [cup(172), tbsp(10.75)],
+  "Garbanzos cocidos": [cup(164), tbsp(10.25)],
+  "Lentejas cocidas": [cup(198), tbsp(12.4)],
+  "Avena Quaker seca": [tbsp(5), cup(80)],
+  "Quinua cocida": [cup(185), tbsp(11.6)],
+  "Mazorca dulce cocida (solo granos)": [cup(164)],
+  "Brócoli cocido": [cup(156)],
+  "Remolacha cocida": [cup(170)],
+  "Arándanos": [cup(148)],
+  "Fresas": [cup(152)],
+  "Papaya": [cup(145)],
+  "Mango": [cup(165)],
+  "Piña": [cup(165)],
+  "Yogur griego Seletti": [cup(245), tbsp(15)],
+  "Yogur griego natural descremado": [cup(245), tbsp(15)],
+  "Yogur griego natural entero": [cup(245), tbsp(15)],
+  "Yogur natural bajo en grasa": [cup(245), tbsp(15)],
+  "Mantequilla de maní": [tbsp(16), { amount: 5.33, singular: "cucharadita rasa", plural: "cucharaditas rasas" }],
+  "Kéfir San Martín": [glass(220)],
+  "Kéfir Lifeway natural bajo en grasa": [glass(240)],
+  "Leche semidescremada (1 % grasa)": [glass(245)],
+  "Leche descremada": [glass(245)],
+  "Arepa de mote Sonsoneña": [{ amount: 104, singular: "arepa", plural: "arepas", step: .25 }],
+  "Pan integral": [slice(28)],
+  "Pan blanco": [slice(28)],
+  "Banano": [{ amount: 118, singular: "banano mediano", plural: "bananos medianos" }],
+  "Manzana con piel": [{ amount: 182, singular: "manzana mediana", plural: "manzanas medianas" }],
+  "Naranja": [{ amount: 131, singular: "naranja mediana", plural: "naranjas medianas" }],
+  "Almendras naturales": [{ amount: 28.35 / 23, singular: "almendra", plural: "almendras", step: 1 }],
+  "Nueces": [{ amount: 2, singular: "media nuez", plural: "mitades de nuez", step: 1 }],
+};
+const unitWeight: Record<string, number> = { "Claras de huevo": 33, "Huevo cocido": 50, "Huevo entero": 50 };
+const quarters = ["", "¼", "½", "¾"];
+function kitchenLabel(quantity: number, singular: string, plural: string) {
+  const wholes = Math.floor(quantity);
+  const fraction = quarters[Math.round((quantity - wholes) * 4)] || "";
+  const count = wholes ? String(wholes) + (fraction ? " " + fraction : "") : fraction;
+  return count + " " + (quantity <= 1 ? singular : plural);
+}
+
+function householdMeasure(food: Food) {
+  for (const unit of kitchen[food.name] ?? []) {
+    const step = unit.step ?? .25;
+    const count = Math.round(food.amount / unit.amount / step) * step;
+    if (count > 0 && Math.abs(count * unit.amount / food.amount - 1) <= .09) return kitchenLabel(count, unit.singular, unit.plural);
+  }
+  return "";
+}
+
+function portionLabel(food: Food) {
+  const grams = unitWeight[food.name];
+  if (grams) {
+    const eggLabel = food.name === "Claras de huevo" ? ["clara", "claras"] : ["huevo", "huevos"];
+    return kitchenLabel(food.amount, eggLabel[0], eggLabel[1]) + " (≈" + measure(food.amount * grams, "g") + ")";
+  }
+  if (food.name === "Huevo entero con dos claras") return "1 huevo + 2 claras (≈116 g)";
+  if (food.name === "Claras + aceite de oliva") return "2 claras + 1 cucharadita de aceite (≈71 g en total)";
+  const measureText = measure(food.amount, food.unit);
+  const kitchenText = householdMeasure(food);
+  return kitchenText ? kitchenText + " (" + measureText + ")" : measureText;
+}
+
+function portionIncrement(reference: Food) {
+  if (unitWeight[reference.name] || reference.name === "Huevo entero con dos claras" || reference.name === "Claras + aceite de oliva") return 1;
+  const houseUnit = kitchen[reference.name]?.find((entry) => entry.step !== undefined);
+  return houseUnit ? houseUnit.amount * (houseUnit.step ?? 1) : undefined;
+}
+
+export function equivalentPortion(target: number, reference: Food, originalTarget = target): Food | null {
+  const ideal = target / reference.kcal * reference.amount;
+  const ratio = reference.kcal / reference.amount;
+  const min = originalTarget * (1 - servingTolerance) / ratio;
+  const max = originalTarget * (1 + servingTolerance) / ratio;
+  const increment = portionIncrement(reference);
+  if (increment) {
+    const minimumCount = Math.max(1, Math.ceil((min - 1e-8) / increment));
+    const maximumCount = Math.floor((max + 1e-8) / increment);
+    if (minimumCount > maximumCount) return null;
+    const count = Math.min(maximumCount, Math.max(minimumCount, Math.round(ideal / increment)));
+    return scaleFood(reference, count * increment / reference.amount);
+  }
+  const step = reference.unit === "g" || reference.unit === "ml" ? (ideal < 12 ? .5 : 5) : .25;
+  const bounded = Math.min(max, Math.max(min, Math.round(ideal / step) * step));
+  return scaleFood(reference, bounded / reference.amount);
 }
 
 function scaleFood(food: Food, factor: number): Food {
@@ -166,19 +261,19 @@ type Selection = { option: string; adjustment?: number; customName?: string; cus
 function resolve(entry: Item, choice: Selection | undefined, factor = 1): Food {
   const base = scaleFood(entry.base, factor);
   const target = base.kcal * (1 + (choice?.adjustment ?? 0) / 100);
-  if (!choice?.option) return scaleFood(base, target / base.kcal);
+  if (!choice?.option) return choice?.adjustment ? equivalentPortion(target, base, base.kcal) ?? base : base;
   if (choice.option === "custom") {
     const density = Number(choice.customKcal);
-    if (!Number.isFinite(density) || density < 0.1 || density > 900) return scaleFood(base, target / base.kcal);
+    if (!Number.isFinite(density) || density < 0.1 || density > 900) return base;
     const raw = choice.customMacros;
     const values = raw?.map(Number);
     const macros = raw?.length === 3 && raw.every((value) => value.trim() !== "") && values &&
       values.every((value) => Number.isFinite(value) && value >= 0 && value <= 100) && sum(values) <= 100
       ? [values[0], values[1], values[2]] as Macros : undefined;
-    return equivalentPortion(target, { ...per100(choice.customName?.trim() || "Otro alimento", density), macros, note: "Referencia ingresada por ti." });
+    return equivalentPortion(target, { ...per100(choice.customName?.trim() || "Otro alimento", density), macros, note: "Referencia ingresada por ti." }, base.kcal) ?? base;
   }
   const picked = entry.options[Number(choice.option)];
-  return picked ? equivalentPortion(target, picked) : base;
+  return picked ? equivalentPortion(target, picked, base.kcal) ?? base : base;
 }
 
 function MacroLine({ macros, concise = false }: { macros?: Macros; concise?: boolean }) {
@@ -202,29 +297,34 @@ function FoodExchange({ entry, current, choice, change, factor = 1 }: {
 }) {
   const original = scaleFood(entry.base, factor);
   const selected = choice?.option ?? "";
-  const changed = current.name !== original.name || !!choice?.adjustment;
+  const changed = current.name !== original.name || Math.abs(current.amount - original.amount) > .01;
+  const alternatives = entry.options.map((reference, index) => ({ index, option: equivalentPortion(original.kcal, reference) }));
+  const sizes = [-20, 0, 20].map((adjustment) => ({
+    adjustment, serving: resolve(entry, { ...choice, option: selected, adjustment }, factor),
+  }));
+  const distinctSizes = sizes.filter(({ adjustment, serving }) => adjustment === 0 || Math.abs(serving.amount - sizes[1].serving.amount) > .01);
   const signed = (value: number, unit: string) => (value >= .05 ? "+" : "") + measure(Math.abs(value) < .05 ? 0 : value, unit);
   return <li className="mari-flex-food">
     <div className="mari-food-summary">
-      <div><strong>{current.name}</strong><small>{measure(current.amount, current.unit)}{changed ? " · Ajustado" : ""}</small></div>
+      <div><strong>{current.name}</strong><small>{portionLabel(current)}{changed ? " · Ajustado" : ""}</small></div>
       <strong className="mari-flex-energy">{kcal(current.kcal)}</strong>
     </div>
     <MacroLine macros={current.macros} concise />
     <details className="mari-food-details mari-flex-exchange">
       <summary>Variaciones y porción</summary>
       <div className="mari-fields">
-        <label>Equivalente de {entry.base.name}
+        <label>Cambiar {entry.base.name}
           <select value={selected} onChange={(event) => change({ ...choice, option: event.target.value, adjustment: 0 })}>
-            <option value="">Original · {measure(original.amount, original.unit)}</option>
-            {entry.options.map((option, index) => <option value={index} key={option.name}>{option.name} · {measure(equivalentPortion(original.kcal, option).amount, option.unit)}</option>)}
+            <option value="">Original · {portionLabel(original)}</option>
+            {alternatives.map(({ index, option }) => option && <option value={index} key={option.name}>{option.name} · {portionLabel(option)}</option>)}
             <option value="custom">Otro alimento…</option>
           </select>
         </label>
-        <label>Ajuste de porción ({choice?.adjustment ?? 0} %)
-          <select value={choice?.adjustment ?? 0} onChange={(event) => change({ ...choice, option: selected, adjustment: Number(event.target.value) })}>
-            {[-10, -5, 0, 5, 10].map((value) => <option key={value} value={value}>{value === 0 ? "Equivalencia exacta" : (value > 0 ? "+" : "") + value + " %"}</option>)}
+        {distinctSizes.length > 1 && <label>Tamaño de porción
+          <select value={distinctSizes.some(({ adjustment }) => adjustment === choice?.adjustment) ? choice?.adjustment : 0} onChange={(event) => change({ ...choice, option: selected, adjustment: Number(event.target.value) })}>
+            {distinctSizes.map(({ adjustment, serving }) => <option key={adjustment} value={adjustment}>{adjustment === 0 ? "Sugerida" : adjustment < 0 ? "Más pequeña" : "Más grande"} · {portionLabel(serving)}</option>)}
           </select>
-        </label>
+        </label>}
       </div>
       {selected === "custom" && <div className="mari-flex-custom">
         <label>Nombre<input value={choice?.customName ?? ""} onChange={(e) => change({ ...choice, option: selected, customName: e.target.value })} /></label>
@@ -238,8 +338,8 @@ function FoodExchange({ entry, current, choice, change, factor = 1 }: {
         <small>Usa las kcal de la etiqueta. Completa los tres macros para calcular su aporte.</small>
       </div>}
       {changed && <div className="mari-flex-compare">
-        <div><small>Original</small><strong>{original.name}</strong><small>{measure(original.amount, original.unit)} · {kcal(original.kcal)}</small><MacroLine macros={original.macros} concise /></div>
-        <div><small>Con el cambio</small><strong>{current.name}</strong><small>{measure(current.amount, current.unit)} · {kcal(current.kcal)}</small><MacroLine macros={current.macros} concise /></div>
+        <div><small>Original</small><strong>{original.name}</strong><small>{portionLabel(original)} · {kcal(original.kcal)}</small><MacroLine macros={original.macros} concise /></div>
+        <div><small>Con el cambio</small><strong>{current.name}</strong><small>{portionLabel(current)} · {kcal(current.kcal)}</small><MacroLine macros={current.macros} concise /></div>
         <p><strong>Diferencia</strong> · {signed(current.kcal - original.kcal, "kcal")}
           {current.macros && original.macros && nutrientsLabels.map((label, i) => <span key={label}> · {label} {signed(current.macros![i] - original.macros![i], "g")}</span>)}
         </p>
@@ -301,7 +401,7 @@ export default function FlexibleMenu() {
       <label>Calorías de la comida libre (opcional)<input type="number" min="0" step="any" value={restaurant} onChange={(e) => setRestaurant(e.target.value)} /></label>
       <p>La comida libre ocupa el lugar de {mainMeals.find(({ id }) => id === freeMeal)?.name.toLowerCase()}. Referencia del menú {kcal(restaurantTarget)}.</p>
     </div>}
-    <p className="mari-flex-guide">Abre «Variaciones y porción» en cualquier alimento para cambiarlo y comparar sus macros. Los aportes son estimados. Pesa las legumbres cocidas y escurridas.</p>
+    <p className="mari-flex-guide">Abre «Variaciones y porción» para elegir un alimento y su tamaño. Las tazas, vasos y cucharadas son referencias. Usa el peso indicado si tu utensilio o producto es distinto.</p>
     <p className="mari-flex-guide mari-flex-sources">Referencias: <a href="https://www.icbf.gov.co/tabla-de-composicion-de-alimentos-colombianos-tcac" target="_blank" rel="noreferrer">ICBF</a>, <a href="https://fdc.nal.usda.gov/" target="_blank" rel="noreferrer">USDA</a> y etiquetas disponibles.</p>
     <nav className="mari-meal-nav mari-flex-jumps" aria-label="Comidas del menú">
       {visibleMeals.map((meal) => <a className="mari-soft" key={meal.id} href={"#mari-flex-" + meal.id}>{meal.name}</a>)}
@@ -328,7 +428,7 @@ export default function FlexibleMenu() {
           const portions = rows.filter(({ shares }) => shares[index] > 0).map(({ current, shares }) => scaleFood(current, shares[index] / 100));
           return <div key={index}><strong>Toma {index + 1} · {kcal(sum(portions.map((portion) => portion.kcal)))}</strong>
             {portions.length > 0 && <TotalMacros foods={portions} />}
-            {portions.length ? <ul>{portions.map((portion, i) => <li key={i}>{portion.name} · {measure(portion.amount, portion.unit)}</li>)}</ul> : <p>Sin alimentos asignados.</p>}
+            {portions.length ? <ul>{portions.map((portion, i) => <li key={i}>{portion.name} · {portionLabel(portion)}</li>)}</ul> : <p>Sin alimentos asignados.</p>}
           </div>;
         })}
       </div>
