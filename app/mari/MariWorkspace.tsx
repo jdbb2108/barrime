@@ -285,8 +285,33 @@ export default function MariWorkspace({ area }: { area: Area }) {
   }
 
   const canOpen = !!data && (mode === "cloud" || mode === "local");
-  const hasHistory = !!data && (editorArea ? data.menus.length > 0 || !!data.planVersions?.length : data.sessions.length > 0);
+  const hasTrainingHistory = !!data?.sessions.length;
   const showSignin = mode === "signin" || needsSignin;
+  const storageControls = canOpen && (
+    <div className="mari-storage">
+      <div className="mari-storage-main">
+        <p><span className="mari-storage-dot" aria-hidden="true" />{mode === "cloud" ? "Cuaderno en línea" : "Guardado en este navegador"}</p>
+        <div className="mari-backup">
+          {mode === "cloud" && hasLocal && <button className="mari-soft" type="button" disabled={busy || needsSignin} onClick={migrateLocal}>Subir datos de este navegador</button>}
+          <details className="mari-settings">
+            <summary className="mari-soft">Datos y copias</summary>
+            <div className="mari-settings-menu">
+              <label className="mari-soft mari-upload">Importar plan o copia<input type="file" accept=".json,application/json" disabled={busy || needsSignin} onChange={(event) => {
+                const file = event.target.files?.[0];
+                event.target.value = "";
+                if (file) void importFile(file);
+              }} /></label>
+              <button className="mari-soft" type="button" onClick={exportFile}>Exportar copia</button>
+              {mode === "cloud" && <>
+                <button className="mari-soft" type="button" disabled={busy || needsSignin} onClick={refresh}>Actualizar datos</button>
+                <button className="mari-soft" type="button" disabled={busy} onClick={signOut}>Cerrar sesión</button>
+              </>}
+            </div>
+          </details>
+        </div>
+      </div>
+    </div>
+  );
 
   return (
     <main className="mari-site" data-area={area}>
@@ -299,43 +324,20 @@ export default function MariWorkspace({ area }: { area: Area }) {
             <Link href="/mari/bitacora">Bitácora</Link>
           </nav>
         </header>
-        <section className="mari-hero" aria-labelledby="mari-title">
+        <section className={editorArea && canOpen && !showSignin ? "mari-hero mari-hero-compact" : "mari-hero"} aria-labelledby="mari-title">
           <Image className="mari-hero-image" src={editorArea ? nutritionCover : trainingCover} alt="" fill priority sizes="(max-width: 76rem) 100vw, 72rem" />
           <div className="mari-hero-copy">
             <h1 id="mari-title">{editorArea ? "Nutrición" : "Ejercicio"}</h1>
-            <p>{editorArea ? "Tu plan de alimentación, porciones y calorías en un solo lugar." : "Consulta tu rutina, registra cómo te fue y vuelve a tus sesiones anteriores."}</p>
+            <p>{editorArea ? "Organiza tus comidas, cambia porciones y ajusta los días con comida libre." : "Consulta tu rutina, registra cómo te fue y vuelve a tus sesiones anteriores."}</p>
             <div className="mari-hero-actions">
               {showSignin ? <a className="mari-primary" href="#mari-signin">Iniciar sesión <span aria-hidden="true">↓</span></a> : canOpen && <>
-                <a className="mari-primary" href="#mari-content">{editorArea ? "Ver mi plan" : "Ver mi rutina"} <span aria-hidden="true">↓</span></a>
-                {editorArea && <a className="mari-hero-link" href="#mari-flex">Menú flexible</a>}
-                {hasHistory && <a className="mari-hero-link" href="#mari-history">{editorArea ? "Versiones del plan" : "Historial de sesiones"}</a>}
+                <a className="mari-primary" href={editorArea ? "#mari-flex" : "#mari-content"}>{editorArea ? "Abrir mi menú" : "Ver mi rutina"} <span aria-hidden="true">↓</span></a>
+                {!editorArea && hasTrainingHistory && <a className="mari-hero-link" href="#mari-history">Historial de sesiones</a>}
               </>}
             </div>
           </div>
         </section>
-        {canOpen && <div className="mari-storage">
-          <div className="mari-storage-main">
-            <p><span className="mari-storage-dot" aria-hidden="true" />{mode === "cloud" ? "Cuaderno en línea" : "Guardado en este navegador"}</p>
-            <div className="mari-backup">
-              {mode === "cloud" && hasLocal && <button className="mari-soft" type="button" disabled={busy || needsSignin} onClick={migrateLocal}>Subir datos de este navegador</button>}
-              <details className="mari-settings">
-                <summary className="mari-soft">Datos y copias</summary>
-                <div className="mari-settings-menu">
-                  <label className="mari-soft mari-upload">Importar plan o copia<input type="file" accept=".json,application/json" disabled={busy || needsSignin} onChange={(event) => {
-                    const file = event.target.files?.[0];
-                    event.target.value = "";
-                    if (file) void importFile(file);
-                  }} /></label>
-                  <button className="mari-soft" type="button" onClick={exportFile}>Exportar copia</button>
-                  {mode === "cloud" && <>
-                    <button className="mari-soft" type="button" disabled={busy || needsSignin} onClick={refresh}>Actualizar datos</button>
-                    <button className="mari-soft" type="button" disabled={busy} onClick={signOut}>Cerrar sesión</button>
-                  </>}
-                </div>
-              </details>
-            </div>
-          </div>
-        </div>}
+        {!editorArea && storageControls}
         <p className="mari-notice" role="status">{notice}</p>
         {showSignin && <form id="mari-signin" className="mari-panel mari-signin" onSubmit={signIn}>
           <h2>Entra a tu cuaderno</h2>
@@ -347,9 +349,16 @@ export default function MariWorkspace({ area }: { area: Area }) {
         {mode === "loading" && <p className="mari-notice">Cargando tu cuaderno…</p>}
         {data && (mode === "local" || mode === "cloud") && (
           <fieldset id="mari-content" className="mari-content" disabled={busy || needsSignin}>
-            {editorArea ? <><Nutrition data={data} update={update} /><FlexibleMenu /></> : <Training data={data} update={update} />}
+            {editorArea ? <FlexibleMenu /> : <Training data={data} update={update} />}
           </fieldset>
         )}
+        {editorArea && storageControls}
+        {editorArea && data && canOpen && <details className="mari-panel mari-nutrition-archive">
+          <summary>Planes guardados y versiones</summary>
+          <fieldset className="mari-content" disabled={busy || needsSignin}>
+            <Nutrition data={data} update={update} />
+          </fieldset>
+        </details>}
       </div>
     </main>
   );

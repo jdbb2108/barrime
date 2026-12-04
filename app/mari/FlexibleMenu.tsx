@@ -128,7 +128,7 @@ export default function FlexibleMenu() {
 
   return <section id="mari-flex" className="mari-panel mari-flex" aria-labelledby="mari-flex-title">
     <div className="mari-flex-heading">
-      <div><h2 id="mari-flex-title">Menú flexible</h2><p>Arma un día con las porciones del menú y calcula cambios por calorías. Los ajustes de esta vista son para calcular.</p></div>
+      <div><h2 id="mari-flex-title">Menú flexible</h2><p>Organiza el día completo, desde el desayuno hasta la cena y las tomas de la media tarde. Los cambios de porción se calculan aquí.</p></div>
       <output className="mari-flex-total" aria-live="polite">
         <strong>{kcal(fixedTotal + (free && restaurantKnown ? Number(restaurant) : 0))}</strong>
         <small>{free && !restaurantKnown ? "Subtotal sin la comida libre" : "Total estimado del día"}</small>

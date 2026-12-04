@@ -279,3 +279,9 @@
 .mari-flex-distribute fieldset { min-width: 0; display: flex; flex-wrap: wrap; gap: .55rem; border: 0; margin: .55rem 0; }
 .mari-flex-distribute input { max-width: 7rem; }
 @media (max-width: 38rem) { .mari-flex-food { grid-template-columns: 1fr; } }
+
+.mari-hero-compact { min-height: clamp(12rem, 26vw, 18rem); padding-block: clamp(1.1rem, 3vw, 2rem); }
+.mari-hero-compact h1 { font-size: clamp(3rem, 7.2vw, 5.6rem); }
+.mari-content > .mari-flex { margin-top: 0; }
+.mari-nutrition-archive { margin-top: 1rem; }
+.mari-nutrition-archive > summary { color: var(--mari-accent); font-weight: 650; cursor: pointer; }
