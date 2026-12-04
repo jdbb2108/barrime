@@ -285,3 +285,27 @@
 .mari-content > .mari-flex { margin-top: 0; }
 .mari-nutrition-archive { margin-top: 1rem; }
 .mari-nutrition-archive > summary { color: var(--mari-accent); font-weight: 650; cursor: pointer; }
+
+.mari-flex-day-macros { margin-block: .65rem; }
+.mari-flex-jumps { margin-block: .85rem; }
+.mari-flex-card, .mari-flex-snack { margin-block: .75rem; background: var(--mari-panel); }
+.mari-flex-card h3, .mari-flex-snack h3 { margin: 0; font: 400 clamp(1.45rem, 3vw, 1.8rem)/1.1 Georgia, serif; }
+.mari-flex .mari-flex-food { display: block; }
+.mari-flex-energy { color: var(--mari-accent); font-variant-numeric: tabular-nums; }
+.mari-flex-macros { display: flex; flex-wrap: wrap; gap: .3rem .4rem; margin: .35rem 0; padding: 0; }
+.mari-flex-macros div { display: inline-flex; align-items: baseline; gap: .3rem; padding: .18rem .45rem; border-radius: .4rem; background: var(--mari-tint); font-size: .8rem; }
+.mari-flex-macros dt { color: var(--mari-sub); }
+.mari-flex-macros dd { margin: 0; color: var(--mari-ink); font-weight: 650; font-variant-numeric: tabular-nums; }
+.mari-flex-macros-compact div { font-size: .77rem; }
+.mari-flex-takes .mari-flex-macros div { background: var(--mari-panel); }
+.mari-flex-exchange { margin-top: .25rem; }
+.mari-flex-exchange > summary { min-height: 2.4rem; }
+.mari-flex-exchange .mari-flex-custom { margin-top: .65rem; }
+.mari-flex-muted { margin-top: .45rem; }
+.mari-flex-compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; margin-top: .65rem; }
+.mari-flex-compare > div { padding: .6rem; border: 1px solid var(--mari-line); border-radius: .6rem; overflow-wrap: anywhere; }
+.mari-flex-compare > p { grid-column: 1 / -1; margin: .15rem 0; font-size: .87rem; color: var(--mari-sub); }
+@media (max-width: 30rem) { .mari-flex-compare { grid-template-columns: minmax(0, 1fr); } }
+
+.mari-flex-sources { font-size: .83rem; }
+.mari-flex-sources a { color: var(--mari-accent); text-decoration: underline; }
