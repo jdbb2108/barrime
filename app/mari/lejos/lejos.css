@@ -1,0 +1,101 @@
+.lejos-site {
+  --lejos-ink: #342132;
+  --lejos-muted: #6e5466;
+  --lejos-line: #e8d7dd;
+  --lejos-accent: #672950;
+  color: var(--lejos-ink);
+  background: radial-gradient(ellipse at 80% 0%, #eedfea, transparent 34rem), #fbf4ef;
+  min-height: 100svh;
+  font-family: system-ui, sans-serif;
+}
+.lejos-site *, .lejos-site *::before, .lejos-site *::after { box-sizing: border-box; }
+.lejos-shell { max-width: 69rem; margin: auto; padding: 0 clamp(1rem, 4.4vw, 3rem) 4rem; }
+.lejos-header, .lejos-header nav, .lejos-toolbar, .lejos-actions, .lejos-trip-top {
+  display: flex; align-items: center; flex-wrap: wrap; gap: .55rem;
+}
+.lejos-header, .lejos-toolbar, .lejos-trip-top { justify-content: space-between; }
+.lejos-header { padding: 1rem 0; }
+.lejos-header > span { font: 600 1.25rem Georgia, serif; }
+.lejos-header a { color: inherit; font-size: .82rem; padding: .55rem .65rem; border-radius: 2rem; }
+.lejos-header a[aria-current], .lejos-header a:hover { background: #f1dfe9; color: var(--lejos-accent); }
+.lejos-hero {
+  isolation: isolate; position: relative; overflow: hidden;
+  display: grid; grid-template-columns: 1fr minmax(8rem, .45fr); align-items: center; gap: 1rem;
+  padding: clamp(1.35rem, 6.3vw, 4.5rem); border-radius: 1.65rem;
+  background: radial-gradient(ellipse at 91% 20%, #714660, transparent 60%), #352435;
+  color: #fff2eb;
+}
+.lejos-hero h1 {
+  margin: 0; font: 400 clamp(2.6rem, 7.8vw, 5.55rem)/.98 Georgia, serif;
+  letter-spacing: -.065em; max-width: 9ch; text-wrap: balance;
+}
+.lejos-hero p { max-width: 32ch; margin: 1.2rem 0 0; color: #f4dce8; line-height: 1.5; }
+.lejos-journey { display: flex; align-items: center; gap: .35rem; color: #f8c4b6; transform: rotate(-14deg); font-size: clamp(1.4rem, 4vw, 3rem); }
+.lejos-journey span:last-child { font-size: 1.35em; }
+.lejos-journey i { flex: 1; height: 2.2rem; border-top: 1px dashed currentColor; border-radius: 50%; transform: translateY(.65rem); }
+.lejos-status { margin: .8rem 0; font-size: .9rem; color: var(--lejos-accent); }
+.lejos-status:empty { margin: 0; }
+.lejos-error { background: #f9e2e8; color: #752341; padding: .8rem; border-radius: .75rem; }
+.lejos-toolbar { margin: 1.8rem 0 .8rem; }
+.lejos-toolbar h2, .lejos-card h2, .lejos-card h3 { margin: 0; font: 500 1.45rem/1.15 Georgia, serif; overflow-wrap: anywhere; }
+.lejos-card h3 { margin-bottom: .75rem; }
+.lejos-card {
+  background: #fffbf9; border: 1px solid var(--lejos-line); border-radius: 1.15rem;
+  padding: clamp(.9rem, 3vw, 1.6rem); box-shadow: 0 .45rem 1.25rem #5f28410a;
+}
+.lejos-site button {
+  min-height: 2.65rem; border-radius: .75rem; border: 1px solid transparent;
+  padding: .5rem .85rem; cursor: pointer; font: 600 .86rem/1.3 system-ui, sans-serif;
+}
+.lejos-site button:disabled { opacity: .65; cursor: default; }
+.lejos-site :is(button, a, input, textarea):focus-visible { outline: 2px solid #a84880; outline-offset: 3px; }
+.lejos-primary { color: white; background: var(--lejos-accent); }
+.lejos-primary:hover:not(:disabled) { background: #522040; }
+.lejos-soft { color: var(--lejos-accent); background: #f5e8ee; }
+.lejos-soft:hover:not(:disabled) { background: #efdae6; }
+.lejos-form { max-width: 28rem; display: grid; gap: .8rem; margin: .85rem 0 1rem; }
+.lejos-form label { display: grid; gap: .35rem; font-size: .88rem; font-weight: 600; }
+.lejos-form :is(input, textarea) {
+  font: inherit; font-weight: 400; font-size: 1rem; background: #fff; color: var(--lejos-ink);
+  border: 1px solid #c7aaba; width: 100%; min-width: 0; padding: .55rem .65rem; border-radius: .55rem;
+}
+.lejos-form textarea { resize: vertical; }
+.lejos-empty { color: var(--lejos-muted); margin-top: 1rem; }
+.lejos-layout { display: grid; grid-template-columns: minmax(10rem, .36fr) minmax(0, 1fr); align-items: start; gap: 1rem; }
+.lejos-stack { display: grid; gap: 1rem; }
+.lejos-trips { display: grid; gap: .4rem; padding: .55rem; min-width: 0; }
+.lejos-trips button { color: var(--lejos-ink); background: transparent; text-align: left; overflow-wrap: anywhere; }
+.lejos-trips button:hover, .lejos-trips button[aria-pressed="true"] { background: #f5e8ee; }
+.lejos-site small { display: block; margin-top: .2rem; color: var(--lejos-muted); font-weight: 400; }
+.lejos-trip-top p, .lejos-log > p { margin: 0 0 .25rem; color: var(--lejos-muted); font-size: .88rem; }
+.lejos-trip-top h2 { font-size: clamp(1.65rem, 4vw, 2.5rem); }
+.lejos-close { margin-top: .75rem; border-left: 2px solid #a84880; padding-left: .8rem; }
+.lejos-close p { margin: 0 0 .55rem; }
+.lejos-counts { width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: .87rem; }
+.lejos-counts caption { text-align: left; padding-bottom: .45rem; font-weight: 650; color: var(--lejos-accent); }
+.lejos-counts :is(th, td) { padding: .38rem .25rem; text-align: center; }
+.lejos-counts th:first-child { text-align: left; }
+.lejos-counts thead { color: var(--lejos-muted); }
+.lejos-counts tbody tr { border-top: 1px solid var(--lejos-line); }
+.lejos-counts tbody th { font-weight: 500; }
+.lejos-counts td { width: 24%; font-variant-numeric: tabular-nums; }
+.lejos-gestures { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.35rem, 1fr)); gap: .5rem; }
+.lejos-site .lejos-gesture { color: var(--lejos-accent); background: #faedf0; border-color: var(--lejos-line); display: grid; gap: .28rem; justify-items: center; padding: .65rem .35rem; }
+.lejos-site .lejos-gesture:hover:not(:disabled) { background: #f1dce7; border-color: #c89ab4; }
+.lejos-gesture span { font: 1.6rem/1 Georgia, serif; }
+.lejos-note { margin-bottom: 0; }
+.lejos-log ol { padding: 0; margin: 0; list-style: none; }
+.lejos-log li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .6rem; align-items: center; padding: .65rem 0; border-top: 1px solid var(--lejos-line); }
+.lejos-log li:last-child { padding-bottom: 0; }
+.lejos-log li p { white-space: pre-wrap; overflow-wrap: anywhere; margin: .45rem 0 0; }
+.lejos-log-icon { display: grid; place-items: center; width: 2rem; height: 2rem; background: #f5e8ee; border-radius: 50%; color: var(--lejos-accent); }
+@media (max-width: 43rem) {
+  .lejos-layout { grid-template-columns: minmax(0, 1fr); }
+  .lejos-trips { display: flex; overflow: auto; }
+  .lejos-trips button { flex: 0 0 auto; max-width: 11rem; }
+}
+@media (max-width: 29rem) {
+  .lejos-hero { grid-template-columns: 1fr; }
+  .lejos-journey { position: absolute; z-index: -1; width: 24%; right: 6%; bottom: 23%; opacity: .48; }
+  .lejos-header a { padding-inline: .48rem; }
+}

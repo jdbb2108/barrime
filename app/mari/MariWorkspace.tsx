@@ -322,6 +322,7 @@ export default function MariWorkspace({ area }: { area: Area }) {
             <Link href="/mari/nutricion" aria-current={editorArea ? "page" : undefined}>Nutrición</Link>
             <Link href="/mari/ejercicio" aria-current={!editorArea ? "page" : undefined}>Ejercicio</Link>
             <Link href="/mari/bitacora">Bitácora</Link>
+            <Link href="/mari/lejos">Lejos</Link>
           </nav>
         </header>
         <section className={editorArea && canOpen && !showSignin ? "mari-hero mari-hero-compact" : "mari-hero"} aria-labelledby="mari-title">

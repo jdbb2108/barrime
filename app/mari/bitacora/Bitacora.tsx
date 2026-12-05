@@ -258,6 +258,7 @@ export default function Bitacora() {
             <Link href="/mari/nutricion">Nutrición</Link>
             <Link href="/mari/ejercicio">Ejercicio</Link>
             <Link href="/mari/bitacora" aria-current="page">Bitácora</Link>
+            <Link href="/mari/lejos">Lejos</Link>
           </nav>
         </header>
         <div className="bit-hero-content">
