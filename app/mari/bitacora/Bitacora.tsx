@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import MariNotifications from "../MariNotifications";
 import baliAmanecer from "./bali-amanecer.png";
 import { useEffect, useState, type FormEvent } from "react";
 
@@ -287,6 +288,7 @@ export default function Bitacora() {
         <button className="bit-primary" disabled={busy}>Entrar a la bitácora</button>
       </form>}
       {view === "ready" && <>
+        <MariNotifications />
         {draft && <form className="bit-panel bit-form bit-compose" onSubmit={async (event) => {
           event.preventDefault();
           if (preparingPhoto) return;

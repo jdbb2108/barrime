@@ -1,0 +1,9 @@
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; font-size: .83rem; }
+.controls:empty { display: none; }
+.controls button {
+  min-height: 2.4rem; padding: .45rem .75rem; border: 1px solid currentColor;
+  border-radius: 2rem; background: transparent; color: inherit; font: inherit; cursor: pointer;
+}
+.controls button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.controls button:disabled { opacity: .65; cursor: default; }
+.controls p { margin: 0; max-width: 37rem; }

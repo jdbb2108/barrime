@@ -2,10 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 
 const availablePages = new Set(["/", "/matcha", "/mari/nutricion", "/mari/ejercicio", "/mari/bitacora", "/mari/lejos"]);
 
+const mariAppAssets = new Set(["/mari-push.js", "/mari.webmanifest", "/mari-push-192.png", "/mari-push-512.png"]);
+
 export function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
 
-  if (availablePages.has(pathname) || pathname.startsWith("/_next")) {
+  if (availablePages.has(pathname) || mariAppAssets.has(pathname) || pathname.startsWith("/_next")) {
     return NextResponse.next();
   }
 

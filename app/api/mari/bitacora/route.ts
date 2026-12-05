@@ -1,3 +1,4 @@
+import { notifyMari } from "../push/client";
 import { NextRequest, NextResponse } from "next/server";
 import { config, response, sameOrigin, supabase, withUser } from "../supabase";
 
@@ -113,7 +114,9 @@ export async function POST(request: NextRequest) {
     return await withUser(request, cfg, async (token) => {
       const result = await supabase(cfg, token, path, { method, body: data ? JSON.stringify(data) : undefined });
       if (action === "seen" && method === "POST" && result.status === 409) return response({ ok: true });
-      return result.ok ? response({ ok: true }) : failure(result.status);
+      if (!result.ok) return failure(result.status);
+      if (action === "create" || action === "reply") await notifyMari(cfg, token);
+      return response({ ok: true });
     });
   } catch { return failure(503); }
 }

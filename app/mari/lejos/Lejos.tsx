@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import MariNotifications from "../MariNotifications";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 
 const gestures = [
@@ -173,6 +174,7 @@ export default function Lejos() {
             <button className="lejos-primary" disabled={busy || addingTrip} onClick={() => setAddingTrip(true)}>+ Nuevo viaje</button>
           </div>
         </div>
+        <MariNotifications />
         {addingTrip && <form className="lejos-card lejos-form" onSubmit={createTrip}>
           <h3>Nuevo viaje</h3>
           <label>Nombre o destino <input name="title" placeholder="Ej. Cartagena" maxLength={96} required /></label>

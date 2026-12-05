@@ -1,3 +1,4 @@
+import { notifyMari } from "../push/client";
 import { NextRequest } from "next/server";
 import { config, response, sameOrigin, supabase, withUser, type Config } from "../supabase";
 
@@ -58,9 +59,11 @@ export async function POST(request: NextRequest) {
         method: "POST", body: JSON.stringify({ payload }),
       });
       if (!result.ok) return failure(result.status);
-      return await result.json() === true
-        ? response({ ok: true })
-        : response({ error: "Este gesto ya cambió o el viaje está cerrado. Actualiza el registro." }, 409);
+      if (await result.json() !== true) {
+        return response({ error: "Este gesto ya cambió o el viaje está cerrado. Actualiza el registro." }, 409);
+      }
+      if (payload.action === "send") await notifyMari(cfg, token);
+      return response({ ok: true });
     });
   } catch { return failure(503); }
 }
