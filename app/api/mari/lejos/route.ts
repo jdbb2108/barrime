@@ -30,8 +30,9 @@ function validate(body: Record<string, unknown> | null) {
   }
   if (action === "send" && typeof trip === "string" && uuid.test(trip) &&
       typeof kind === "string" && kinds.includes(kind) && typeof note === "string" && note.length <= 280 &&
-      (kind === "afirmacion" || !note.trim())) return { action, id, trip, kind, note };
-  if (action === "close" || action === "receive") return { action, id };
+      (kind === "afirmacion" || kind === "pensamiento" || !note.trim())) return { action, id, trip, kind, note };
+  if (action === "annotate" && typeof note === "string" && note.trim() && note.length <= 280) return { action, id, note };
+  if (action === "close" || action === "receive" || action === "open") return { action, id };
   return null;
 }
 

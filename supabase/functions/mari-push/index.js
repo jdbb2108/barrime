@@ -5,9 +5,9 @@ const apikey = Deno.env.get("SUPABASE_ANON_KEY");
 const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 const endpointHosts = new Set(["fcm.googleapis.com", "updates.push.services.mozilla.com"]);
 const messages = {
-  lejos: { body: "Te dejaron un gesto para cuando se vean. ♡", path: "/mari/lejos" },
-  bitacora: { body: "Hay algo nuevo en su Bitácora.", path: "/mari/bitacora" },
-  reply: { body: "Te dejaron una respuesta en la Bitácora.", path: "/mari/bitacora" },
+  lejos: { body: "Te guardaron algo para cuando se vean. ♡", path: "/mari/lejos" },
+  bitacora: { body: "Te dejaron algo bonito en la Bitácora.", path: "/mari/bitacora" },
+  reply: { body: "Hay una respuesta para ti en la Bitácora.", path: "/mari/bitacora" },
 };
 
 function validEndpoint(endpoint) {

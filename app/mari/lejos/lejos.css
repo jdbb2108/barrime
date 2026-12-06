@@ -99,3 +99,39 @@
   .lejos-journey { position: absolute; z-index: -1; width: 24%; right: 6%; bottom: 23%; opacity: .48; }
   .lejos-header a { padding-inline: .48rem; }
 }
+
+.lejos-hero { padding-block: clamp(1.4rem, 4vw, 2.85rem); }
+.lejos-hero h1 { font-size: clamp(2.55rem, 6.5vw, 4.7rem); }
+.lejos-letter {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: clamp(.65rem, 2vw, 1.2rem);
+  margin-top: 1rem; padding: clamp(.9rem, 2.5vw, 1.45rem);
+  border: 1px solid #e4bfcb; border-radius: 1.2rem;
+  background: radial-gradient(ellipse at top right, #f4dce8, transparent 65%), #fff8f2;
+  box-shadow: 0 .55rem 1.3rem #5f284109;
+}
+.lejos-letter-mark {
+  display: grid; place-items: center; width: 3.1rem; aspect-ratio: 1; border-radius: 50%;
+  background: #eed7e7; color: var(--lejos-accent); font: 1.65rem/1 Georgia, serif;
+}
+.lejos-letter h2 { margin: 0; font: 400 clamp(1.5rem, 4vw, 2.35rem)/1.07 Georgia, serif; letter-spacing: -.025em; }
+.lejos-letter h2 span { color: var(--lejos-accent); font-size: .72em; }
+.lejos-letter p { margin: .35rem 0 0; color: var(--lejos-muted); font-size: .88rem; overflow-wrap: anywhere; }
+.lejos-letter strong { display: block; margin-top: .22rem; font-size: .98rem; overflow-wrap: anywhere; }
+.lejos-totals summary { color: var(--lejos-accent); cursor: pointer; font-weight: 650; padding-block: .22rem; }
+.lejos-totals summary:focus-visible { outline: 2px solid #a84880; outline-offset: 3px; }
+.lejos-followup { margin-top: .7rem; }
+.lejos-open-note { margin-top: .5rem; }
+.lejos-log li:focus { outline: 2px solid #a84880; outline-offset: 2px; border-radius: .35rem; }
+.lejos-postcard {
+  border-inline-start: .35rem solid #c48ea8;
+  background: linear-gradient(155deg, #fff6ec, #fbebf1 85%);
+}
+.lejos-postcard > p { margin-bottom: 1rem; overflow-wrap: anywhere; }
+@media (max-width: 31rem) {
+  .lejos-letter { grid-template-columns: auto minmax(0, 1fr); }
+  .lejos-letter > button { grid-column: 1 / -1; width: 100%; }
+  .lejos-letter-mark { width: 2.6rem; }
+  .lejos-site .lejos-gesture { min-height: 3.75rem; }
+  .lejos-log li:has(> button:last-child) { grid-template-columns: auto minmax(0, 1fr); }
+  .lejos-log li > button:last-child { grid-column: 2; justify-self: start; }
+}

@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import MariNotifications from "../MariNotifications";
 import baliAmanecer from "./bali-amanecer.png";
-import { useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 
 const kinds = [
   ["cancion", "Canción", "Ya la escuché"],
@@ -101,6 +101,7 @@ function ShareLink({ url }: { url: string }) {
 
 export default function Bitacora() {
   const [view, setView] = useState<View>("loading");
+  const [nickname, setNickname] = useState("");
   const [entries, setEntries] = useState<Entry[]>([]);
   const [filter, setFilter] = useState<Kind | "todos">("todos");
   const [pendingOnly, setPendingOnly] = useState(false);
@@ -115,7 +116,7 @@ export default function Bitacora() {
   const [preparingPhoto, setPreparingPhoto] = useState(false);
   const [photoError, setPhotoError] = useState("");
 
-  async function load() {
+  const load = useCallback(async (background = false) => {
     try {
       const result = await fetch("/api/mari/bitacora", { cache: "no-store" });
       const body = await result.json();
@@ -126,13 +127,21 @@ export default function Bitacora() {
       }
       if (!result.ok || !Array.isArray(body.entries)) throw new Error(body.error || "No pudimos abrir la bitácora.");
       setEntries(body.entries);
+      setNickname(body.nickname ?? "");
       setView("ready");
     } catch (error) {
+      if (background) return;
       setMessage(error instanceof Error ? error.message : "No pudimos abrir la bitácora.");
       setView("error");
     }
-  }
-  useEffect(() => { void load(); }, []);
+  }, []);
+  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    if (view !== "ready" || busy) return;
+    const onFocus = () => { void load(true); };
+    window.addEventListener("focus", onFocus);
+    return () => window.removeEventListener("focus", onFocus);
+  }, [busy, load, view]);
 
   async function signIn(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -237,7 +246,8 @@ export default function Bitacora() {
     (!query || searchable([entry.title, entry.note, labelFor(entry.kind)[1], ...entry.replies.map((item) => item.body)].join(" ")).includes(query)),
   );
   const groups = groupByMonth(visible);
-  const next = pending[0];
+  const forYou = [...entries].filter((entry) => !entry.own).sort((a, b) => Date.parse(b.created) - Date.parse(a.created));
+  const next = forYou.find((entry) => !entry.seen) ?? forYou[0];
   const previewUrl = draft?.photo ? "data:image/jpeg;base64," + draft.photo
     : draft?.photo === undefined && draft?.id && draft.savedPhoto ? photoUrl(draft.id, draft.savedPhoto) : "";
 
@@ -288,6 +298,18 @@ export default function Bitacora() {
         <button className="bit-primary" disabled={busy}>Entrar a la bitácora</button>
       </form>}
       {view === "ready" && <>
+        <section className="bit-next bit-welcome" aria-labelledby="bit-next-title">
+          {next?.photo ? <div className="bit-welcome-photo">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={photoUrl(next.id, next.photo)} alt="" decoding="async" />
+          </div> : <span className="bit-next-icon" aria-hidden="true">{next ? symbols[next.kind] : "♡"}</span>}
+          <div>
+            <h2 id="bit-next-title">{nickname ? "Hola, " + nickname : "Qué bonito que estés aquí"} <span aria-hidden="true">♡</span></h2>
+            <p>{next ? pending.length ? pending.length === 1 ? "Hay algo nuevo para ti" : pending.length + " cosas nuevas para ti" : "Algo bonito para volver a ver" : "Una canción, una carta o una foto pueden guardar un pedacito del día."}</p>
+            {next && <strong>{next.title}</strong>}
+          </div>
+          {next && <button className="bit-primary" onClick={() => openNext(next)}>{next.kind === "recuerdo" ? "Abrir recuerdo" : next.kind === "carta" ? "Abrir carta" : "Abrir entrada"} <span aria-hidden="true">↘</span></button>}
+        </section>
         <MariNotifications />
         {draft && <form className="bit-panel bit-form bit-compose" onSubmit={async (event) => {
           event.preventDefault();
@@ -337,11 +359,6 @@ export default function Bitacora() {
             <div className="bit-actions"><button className="bit-primary">{draft.id ? "Guardar cambios" : "Compartir"}</button><button type="button" className="bit-soft" onClick={() => setDraft(null)}>Cancelar</button></div>
           </fieldset>
         </form>}
-        {next && <section className="bit-next" aria-labelledby="bit-next-title">
-          <span className="bit-next-icon" aria-hidden="true">{symbols[next.kind]}</span>
-          <div><h2 id="bit-next-title">Lo último para ti</h2><p>{next.title}</p></div>
-          <button className="bit-soft" onClick={() => openNext(next)}>Ir a la entrada <span aria-hidden="true">↓</span></button>
-        </section>}
         <section className="bit-timeline" aria-labelledby="bit-history">
           <div className="bit-toolbar">
             <h2 id="bit-history" tabIndex={-1}>Nuestro camino</h2>
