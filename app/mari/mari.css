@@ -309,3 +309,15 @@
 
 .mari-flex-sources { font-size: .83rem; }
 .mari-flex-sources a { color: var(--mari-accent); text-decoration: underline; }
+
+.mari-flex-day-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; margin-block: 1rem; }
+.mari-flex-day-cards button { display: grid; align-content: start; gap: .25rem; min-height: 4.5rem; padding: .75rem; text-align: left; border: 1px solid var(--mari-line); border-radius: .8rem; color: var(--mari-accent); background: transparent; font: inherit; cursor: pointer; }
+.mari-flex-day-cards button[aria-pressed="true"] { border-color: var(--mari-accent); background: var(--mari-tint); box-shadow: inset 0 0 0 1px var(--mari-accent); }
+.mari-flex-day-cards button:focus-visible { outline: 2px solid var(--mari-accent); outline-offset: 3px; }
+.mari-flex-day-cards span { font-size: .82rem; line-height: 1.35; color: var(--mari-sub); }
+.mari-flex-day-note { display: grid; gap: .15rem; margin: 0 0 .8rem; padding: .7rem .9rem; background: var(--mari-tint); border-radius: .7rem; color: var(--mari-accent); }
+.mari-flex-day-note span { font-size: .85rem; color: var(--mari-sub); }
+@media (max-width: 36rem) {
+  .mari-flex-day-cards { grid-template-columns: minmax(0, 1fr); gap: .4rem; }
+  .mari-flex-day-cards button { min-height: 2.75rem; padding: .55rem .7rem; }
+}

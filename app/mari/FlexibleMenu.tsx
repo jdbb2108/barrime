@@ -66,8 +66,7 @@ const nutrients: Record<string, { basis: number; values: Macros; note?: string }
   "Manzana con piel": { basis: 100, values: [.26, 13.81, .17] },
   "Manzana verde registrada": { basis: 1, values: [.2, 10.36, .13], note: "Estimado para las 39 kcal anotadas, equivalentes a unos 75 g de manzana genérica." },
   "Brócoli cocido": { basis: 100, values: [2.38, 7.18, .41] },
-  "Pepino 80 g + tomate 100 g + aguacate 10 g": { basis: 1, values: [1.6, 7.6, 1.7] },
-  "Ensalada con aguacate": { basis: 1, values: [1.6, 7.6, 1.7], note: "Macros estimados con una mezcla equivalente de pepino, tomate y aguacate. El aderezo puede cambiar el aporte." },
+  "Ensalada de tomate, lechuga y zanahoria": { basis: 210, values: [2.2, 9.7, .4], note: "Referencia sin aderezo: 100 g de tomate, 70 g de lechuga y 40 g de zanahoria, en crudo." },
   "Queso blanco bajo en grasa Colanta": { basis: 28, values: [6, 0, 6] },
   "Yogur griego natural descremado": { basis: 100, values: [10.19, 3.6, .39] },
   "Yogur griego natural entero": { basis: 100, values: [9, 3.98, 5] },
@@ -75,7 +74,6 @@ const nutrients: Record<string, { basis: number; values: Macros; note?: string }
   "Kéfir Lifeway natural bajo en grasa": { basis: 240, values: [10, 9, 2] },
   "Kéfir San Martín": { basis: 220, values: [11, 7.5, 0] },
   "Queso cottage al 2 %": { basis: 100, values: [10.45, 4.76, 2.27] },
-  "Aguacate": { basis: 100, values: [2, 8.53, 14.66] },
   "Claras líquidas": { basis: 100, values: [10.9, .73, .17] },
   "Claras de huevo": { basis: 1, values: [3.6, .24, .06] },
   "Huevo cocido": { basis: 1, values: [6.29, .56, 5.3] },
@@ -107,12 +105,11 @@ const proteins = [
   per100("Salmón cocido", 206), per100("Pechuga de pavo asada", 147), per100("Lomo de cerdo cocido", 143),
 ];
 const fruit = [per100("Fresas", 32), per100("Banano", 89), per100("Mango", 60), per100("Mandarina", 53), per100("Naranja", 47), per100("Sandía", 30), per100("Melón cantalupo", 34), per100("Pera", 57), per100("Papaya", 43), per100("Piña", 50), per100("Arándanos", 57), per100("Manzana con piel", 52)];
-const greens = [per100("Brócoli cocido", 35), per100("Habichuelas cocidas", 35), per100("Repollo cocido", 23), per100("Remolacha cocida", 53), per100("Zanahoria cocida", 35), food("Pepino 80 g + tomate 100 g + aguacate 10 g", 1, 46, "porción")];
+const greens = [per100("Brócoli cocido", 35), per100("Habichuelas cocidas", 35), per100("Repollo cocido", 23), per100("Remolacha cocida", 53), per100("Zanahoria cocida", 35)];
 const lowFatCheese = food("Queso blanco bajo en grasa Colanta", 28, 80);
 const greek = per100("Yogur griego natural descremado", 59);
 const kefir = food("Kéfir Lifeway natural bajo en grasa", 240, 110, "ml");
 const cottage = per100("Queso cottage al 2 %", 81);
-const avocado = per100("Aguacate", 160);
 const clara = per100("Claras líquidas", 52);
 const plainYogurt = per100("Yogur natural bajo en grasa", 63);
 const lowFatMilk = per100("Leche semidescremada (1 % grasa)", 42);
@@ -123,7 +120,7 @@ const wholeEgg = food("Huevo entero", 1, 72, "unidad");
 const eggAndWhites = food("Huevo entero con dos claras", 1, 111, "porción");
 type Item = { id: string; base: Food; options: Food[] };
 const item = (id: string, base: Food, options: Food[]): Item => ({ id, base, options: options.filter((option) => option.name !== base.name) });
-const salad = food("Ensalada con aguacate", 1, 45, "taza");
+const salad = food("Ensalada de tomate, lechuga y zanahoria", 210, 45);
 const mainMeals = [
   { id: "desayuno", name: "Desayuno", items: [
     item("claras", food("Claras de huevo", 6, 103, "unidades"), [clara, eggAndWhites, greek, cottage]),
@@ -146,7 +143,7 @@ const mainMeals = [
 const snacks = [
   item("yogur", food("Yogur griego Seletti", 250, 225), [greek, plainYogurt, cottage, per100("Yogur griego natural entero", 97)]),
   item("manzana", food("Manzana verde registrada", 1, 39, "porción"), fruit),
-  item("maranon", food("Marañón Nuthos", 30, 179), [per100("Almendras naturales", 579), per100("Mantequilla de maní", 598), avocado, lowFatCheese, per100("Maní tostado sin sal", 587), per100("Nueces", 654)]),
+  item("maranon", food("Marañón Nuthos", 30, 179), [per100("Almendras naturales", 579), per100("Mantequilla de maní", 598), lowFatCheese, per100("Maní tostado sin sal", 587), per100("Nueces", 654)]),
   item("kefir", food("Kéfir San Martín", 220, 74), [kefir, plainYogurt, greek, lowFatMilk, skimMilk]),
   item("arroz", cookedRice, starches),
 ];
@@ -350,107 +347,102 @@ function FoodExchange({ entry, current, choice, change, factor = 1 }: {
   </li>;
 }
 
-function sharesFor(id: string, count: 2 | 3, free: boolean): number[] {
-  if (free) {
-    if (id === "yogur") return count === 2 ? [50, 50] : [50, 25, 25];
-    if (id === "manzana") return count === 2 ? [100, 0] : [100, 0, 0];
-    return count === 2 ? [0, 100] : [0, 50, 50];
-  }
-  if (id === "arroz") return count === 2 ? [50, 50] : [0, 0, 100];
-  if (id === "yogur" || id === "manzana") return count === 2 ? [100, 0] : [100, 0, 0];
-  return count === 2 ? [0, 100] : [0, 100, 0];
-}
+const dayTypes = [
+  { id: "normal", name: "Día normal", detail: "Tres comidas y dos meriendas." },
+  { id: "rice", name: "Día con arroz", detail: "Suma 160 g de arroz cocido a la merienda." },
+  { id: "free", name: "Día con comida libre", detail: "Elige qué comida principal vas a reemplazar." },
+] as const;
+type DayType = typeof dayTypes[number]["id"];
 
 export default function FlexibleMenu() {
-  const [free, setFree] = useState(false);
+  const [day, setDay] = useState<DayType>("normal");
   const [freeMeal, setFreeMeal] = useState("almuerzo");
   const [restaurant, setRestaurant] = useState("");
-  const [count, setCount] = useState<2 | 3>(2);
   const [choices, setChoices] = useState<Record<string, Selection>>({});
-  const [allocations, setAllocations] = useState<Record<string, number[]>>({});
-  const selectedSnacks = snacks.filter(({ id }) => !free || (id !== "kefir" && id !== "arroz"));
-  const rows = selectedSnacks.map((entry) => ({
-    entry,
-    current: resolve(entry, choices[entry.id], free && entry.id === "maranon" ? 0.5 : 1),
-    shares: allocations[String(free) + count + entry.id] ?? sharesFor(entry.id, count, free),
+  const [firstShares, setFirstShares] = useState<Record<string, number>>({});
+  const free = day === "free";
+  const rows = snacks.filter(({ id }) => (id !== "arroz" || day === "rice") && (id !== "kefir" || !free)).map((entry) => {
+    const factor = free && entry.id === "maranon" ? 0.5 : 1;
+    const shareKey = day + ":" + entry.id;
+    const first = firstShares[shareKey] ?? (entry.id === "yogur" || entry.id === "manzana" ? 100 : 0);
+    return { entry, factor, shareKey, current: resolve(entry, choices[entry.id], factor), shares: [first, 100 - first] };
+  });
+  const meals = mainMeals.map((meal) => ({
+    ...meal,
+    replaced: free && meal.id === freeMeal,
+    foods: meal.items.map((entry) => resolve(entry, choices[entry.id])),
   }));
-  const visibleMeals = mainMeals.filter((meal) => !free || meal.id !== freeMeal);
-  const mealFoods = visibleMeals.map((meal) => meal.items.map((entry) => resolve(entry, choices[entry.id])));
-  const dayFoods = mealFoods.reduce<Food[]>((all, meal) => all.concat(meal), []).concat(rows.map(({ current }) => current));
+  const snackFoods = rows.map(({ current }) => current);
+  const dayFoods = meals.filter(({ replaced }) => !replaced).flatMap(({ foods }) => foods).concat(snackFoods);
   const fixedTotal = sum(dayFoods.map(({ kcal }) => kcal));
-  const restaurantKnown = restaurant.trim() !== "" && Number.isFinite(Number(restaurant)) && Number(restaurant) >= 0;
-  const restaurantTarget = sum(mainMeals.find(({ id }) => id === freeMeal)?.items.map(({ base }) => base.kcal) ?? []);
+  const restaurantKnown = restaurant.trim() !== "" && Number.isFinite(Number(restaurant)) && Number(restaurant) > 0;
+  const extra = rows.find(({ entry }) => entry.id === "arroz")?.current;
   const change = (id: string, next: Selection) => setChoices((previous) => ({ ...previous, [id]: next }));
 
   return <section id="mari-flex" className="mari-panel mari-flex" aria-labelledby="mari-flex-title">
     <div className="mari-flex-heading">
-      <div><h2 id="mari-flex-title">Menú flexible</h2><p>Organiza el día completo, desde el desayuno hasta la cena y las tomas de la media tarde. Los cambios de porción se calculan aquí.</p></div>
+      <div><h2 id="mari-flex-title">Menú flexible</h2><p>Elige cómo es tu día y ve tus comidas, porciones y variaciones.</p></div>
       <output className="mari-flex-total" aria-live="polite">
         <strong>{kcal(fixedTotal + (free && restaurantKnown ? Number(restaurant) : 0))}</strong>
         <small>{free && !restaurantKnown ? "Subtotal sin la comida libre" : "Total estimado del día"}</small>
       </output>
     </div>
-    <div className="mari-flex-day-macros"><TotalMacros foods={dayFoods} partial={free} /></div>
-    <div className="mari-flex-switch" role="group" aria-label="Tipo de día">
-      <button type="button" className={free ? "mari-soft" : "mari-primary"} aria-pressed={!free} onClick={() => setFree(false)}>Día normal</button>
-      <button type="button" className={free ? "mari-primary" : "mari-soft"} aria-pressed={free} onClick={() => setFree(true)}>Día con comida libre</button>
+    <div className="mari-flex-day-cards" role="group" aria-label="Tipo de día">
+      {dayTypes.map(({ id, name, detail }) => <button type="button" key={id} aria-pressed={day === id} onClick={() => setDay(id)}>
+        <strong>{name}</strong><span>{detail}</span>
+      </button>)}
     </div>
+    {extra && <p className="mari-flex-day-note"><strong>{extra.name} · {portionLabel(extra)}</strong>
+      <span>{kcal(extra.kcal)} adicionales frente al día normal con las mismas variaciones.</span></p>}
     {free && <div className="mari-flex-free">
-      <label>Comida principal que reemplazas<select value={freeMeal} onChange={(e) => { setFreeMeal(e.target.value); setRestaurant(""); }}>
+      <label>¿Qué comida vas a reemplazar?<select value={freeMeal} onChange={(e) => { setFreeMeal(e.target.value); setRestaurant(""); }}>
         {mainMeals.map(({ id, name }) => <option value={id} key={id}>{name}</option>)}
       </select></label>
-      <label>Calorías de la comida libre (opcional)<input type="number" min="0" step="any" value={restaurant} onChange={(e) => setRestaurant(e.target.value)} /></label>
-      <p>La comida libre ocupa el lugar de {mainMeals.find(({ id }) => id === freeMeal)?.name.toLowerCase()}. Referencia del menú {kcal(restaurantTarget)}.</p>
+      <label>Calorías de la comida libre (opcional)<input type="number" min="1" step="any" value={restaurant} onChange={(e) => setRestaurant(e.target.value)} /></label>
+      <p>Las dos meriendas llevan 15 g de marañón en total o su equivalente, sin kéfir ni arroz de merienda.</p>
     </div>}
-    <p className="mari-flex-guide">Abre «Variaciones y porción» para elegir un alimento y su tamaño. Las tazas, vasos y cucharadas son referencias. Usa el peso indicado si tu utensilio o producto es distinto.</p>
-    <p className="mari-flex-guide mari-flex-sources">Referencias: <a href="https://www.icbf.gov.co/tabla-de-composicion-de-alimentos-colombianos-tcac" target="_blank" rel="noreferrer">ICBF</a>, <a href="https://fdc.nal.usda.gov/" target="_blank" rel="noreferrer">USDA</a> y etiquetas disponibles.</p>
+    <div className="mari-flex-day-macros"><TotalMacros foods={dayFoods} partial={free} /></div>
     <nav className="mari-meal-nav mari-flex-jumps" aria-label="Comidas del menú">
-      {visibleMeals.map((meal) => <a className="mari-soft" key={meal.id} href={"#mari-flex-" + meal.id}>{meal.name}</a>)}
-      <a className="mari-soft" href="#mari-flex-media-tarde">Media tarde</a>
+      {meals.map((meal) => <a className="mari-soft" key={meal.id} href={"#mari-flex-" + meal.id}>{meal.name}</a>)}
+      <a className="mari-soft" href="#mari-flex-media-tarde">Meriendas</a>
     </nav>
-    {visibleMeals.map((meal, mealIndex) => {
-      const results = mealFoods[mealIndex];
-      return <section id={"mari-flex-" + meal.id} className="mari-panel mari-meal mari-flex-card" key={meal.id}>
-        <div className="mari-section-title"><h3>{meal.name}</h3><span>{kcal(sum(results.map((result) => result.kcal)))}</span></div>
-        <TotalMacros foods={results} />
-        <ul className="mari-items">{meal.items.map((entry, index) =>
-          <FoodExchange key={entry.id} entry={entry} current={results[index]} choice={choices[entry.id]} change={(next) => change(entry.id, next)} />)}</ul>
-      </section>;
-    })}
+    {meals.map((meal) => <section id={"mari-flex-" + meal.id} className="mari-panel mari-meal mari-flex-card" key={meal.id}>
+      <div className="mari-section-title"><h3>{meal.name}</h3>
+        <span>{meal.replaced ? "Comida libre" : kcal(sum(meal.foods.map((food) => food.kcal)))}</span></div>
+      {meal.replaced ? <p className="mari-flex-guide">{restaurantKnown ? kcal(Number(restaurant)) + " registradas para esta comida." : "La comida que elijas ocupa este lugar. Puedes agregar sus calorías arriba si las conoces."}</p>
+        : <><TotalMacros foods={meal.foods} />
+          <ul className="mari-items">{meal.items.map((entry, index) =>
+            <FoodExchange key={entry.id} entry={entry} current={meal.foods[index]} choice={choices[entry.id]} change={(next) => change(entry.id, next)} />)}</ul></>}
+    </section>)}
     <section id="mari-flex-media-tarde" className="mari-panel mari-meal mari-flex-snack">
-      <div className="mari-section-title"><h3>Media tarde</h3><strong>{kcal(sum(rows.map(({ current }) => current.kcal)))}</strong></div>
-      <TotalMacros foods={rows.map(({ current }) => current)} />
-      {free && <p>En día de comida libre, la media tarde lleva 15 g de marañón o su equivalente. Se omiten el kéfir y el arroz.</p>}
-      <div className="mari-flex-switch" role="group" aria-label="Número de tomas">
-        {([2, 3] as const).map((value) => <button type="button" className={count === value ? "mari-primary" : "mari-soft"} aria-pressed={count === value} key={value} onClick={() => setCount(value)}>En {value} tomas</button>)}
-      </div>
+      <div className="mari-section-title"><h3>Dos meriendas</h3><strong>{kcal(sum(snackFoods.map(({ kcal }) => kcal)))}</strong></div>
+      <TotalMacros foods={snackFoods} />
+      <p>Puedes llevar una para la mañana y otra para la tarde, o repartirlas según tu horario.</p>
       <div className="mari-flex-takes">
-        {Array.from({ length: count }, (_, index) => {
+        {[0, 1].map((index) => {
           const portions = rows.filter(({ shares }) => shares[index] > 0).map(({ current, shares }) => scaleFood(current, shares[index] / 100));
-          return <div key={index}><strong>Toma {index + 1} · {kcal(sum(portions.map((portion) => portion.kcal)))}</strong>
+          return <div key={index}><strong>Merienda {index + 1} · {kcal(sum(portions.map((portion) => portion.kcal)))}</strong>
             {portions.length > 0 && <TotalMacros foods={portions} />}
             {portions.length ? <ul>{portions.map((portion, i) => <li key={i}>{portion.name} · {portionLabel(portion)}</li>)}</ul> : <p>Sin alimentos asignados.</p>}
           </div>;
         })}
       </div>
-      <ul className="mari-items">{rows.map(({ entry, current }) => <FoodExchange key={entry.id} entry={entry} current={current} choice={choices[entry.id]} change={(next) => change(entry.id, next)} factor={free && entry.id === "maranon" ? 0.5 : 1} />)}</ul>
+      <ul className="mari-items">{rows.map(({ entry, current, factor }) => <FoodExchange key={entry.id} entry={entry} current={current} choice={choices[entry.id]} change={(next) => change(entry.id, next)} factor={factor} />)}</ul>
       <details className="mari-flex-meal">
-        <summary><strong>Repartir las porciones entre tomas</strong></summary>
+        <summary><strong>Repartir las dos meriendas</strong></summary>
         <div className="mari-flex-distribute">
-          <p>Asigna un porcentaje de cada porción a las primeras tomas. La última recibe lo que quede.</p>
-          {rows.map(({ entry, current, shares }) => <fieldset key={entry.id}><legend>{current.name}</legend>
-            {shares.slice(0, -1).map((share, index) => <label key={index}>Toma {index + 1} (%)
-              <input type="number" min="0" max={100 - sum(shares.slice(0, -1).filter((_, other) => index !== other))} value={share}
-                onChange={(event) => {
-                  const next = shares.slice(0, -1);
-                  const rest = sum(next.filter((_, other) => index !== other));
-                  next[index] = Math.min(100 - rest, Math.max(0, Number(event.target.value) || 0));
-                  setAllocations((previous) => ({ ...previous, [String(free) + count + entry.id]: [...next, 100 - sum(next)] }));
-                }} />
-            </label>)}
+          <p>Elige cuánto de cada porción va en la primera merienda. El resto va en la segunda.</p>
+          {rows.map(({ current, shares, shareKey }) => <fieldset key={shareKey}><legend>{current.name}</legend>
+            <label>Porción en la primera merienda (%)<input type="number" min="0" max="100" value={shares[0]}
+              onChange={(event) => {
+                const share = Math.min(100, Math.max(0, Number(event.target.value) || 0));
+                setFirstShares((previous) => ({ ...previous, [shareKey]: share }));
+              }} /></label>
           </fieldset>)}
         </div>
       </details>
     </section>
+    <p className="mari-flex-guide">Abre «Variaciones y porción» debajo de un alimento para cambiarlo. Las tazas, vasos y cucharadas son medidas aproximadas.</p>
+    <p className="mari-flex-guide mari-flex-sources">Referencias de composición <a href="https://www.icbf.gov.co/tabla-de-composicion-de-alimentos-colombianos-tcac" target="_blank" rel="noreferrer">ICBF</a>, <a href="https://fdc.nal.usda.gov/" target="_blank" rel="noreferrer">USDA</a> y etiquetas disponibles.</p>
   </section>;
 }
