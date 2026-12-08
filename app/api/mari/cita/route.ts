@@ -27,8 +27,12 @@ export async function GET(request: NextRequest) {
   const cfg = config();
   if (!cfg) return failure(503);
   const round = Number(request.nextUrl.searchParams.get("round"));
-  const side = request.nextUrl.searchParams.get("drawing");
-  if (!validRound(round) || (side !== null && side !== "mine" && side !== "other")) return response({ error: "Ronda inválida." }, 400);
+  const drawing = request.nextUrl.searchParams.get("drawing");
+  const photo = request.nextUrl.searchParams.get("photo");
+  if (!validRound(round) || (drawing !== null && !["mine", "other"].includes(drawing)) ||
+      (photo !== null && !["mine-call", "other-call", "mine-song", "other-song"].includes(photo)) ||
+      (drawing !== null && photo !== null)) return response({ error: "Ronda inválida." }, 400);
+  const side = photo ?? drawing;
   try {
     return await withUser(request, cfg, async (token) => {
       const result = await supabase(cfg, token, "/rest/v1/rpc/mari_date_read", {
@@ -37,9 +41,9 @@ export async function GET(request: NextRequest) {
       if (!result.ok) return failure(result.status);
       const data = await result.json();
       if (!side) return data ? response(data) : failure(403);
-      if (typeof data !== "string") return response({ error: "Dibujo no disponible." }, 404);
+      if (typeof data !== "string") return response({ error: "Imagen no disponible." }, 404);
       return new NextResponse(Uint8Array.from(Buffer.from(data, "base64")), {
-        headers: { "Content-Type": "image/png", "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" },
+        headers: { "Content-Type": photo ? "image/jpeg" : "image/png", "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" },
       });
     });
   } catch { return failure(503); }
@@ -51,7 +55,7 @@ export async function POST(request: NextRequest) {
   if (!cfg) return failure(503);
   try {
     const raw = await request.text();
-    if (raw.length > limit + 200) return response({ error: "El dibujo es demasiado grande para compartirlo." }, 413);
+    if (raw.length > limit + 200) return response({ error: "La imagen es demasiado grande para compartirla." }, 413);
     const data = JSON.parse(raw);
     if (!validRound(data?.round)) return response({ error: "Ronda inválida." }, 400);
     let payload;
@@ -67,6 +71,13 @@ export async function POST(request: NextRequest) {
         return response({ error: "No pudimos leer el dibujo." }, 400);
       }
       payload = { action: "drawing", drawing: data.drawing };
+    } else if (data.action === "photo") {
+      const { slot, photo } = data;
+      if (!["call", "song"].includes(slot) || (photo !== null &&
+          (typeof photo !== "string" || photo.length > limit || photo.length % 4 !== 0 || !/^\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(photo)))) {
+        return response({ error: "No pudimos leer la foto." }, 400);
+      }
+      payload = { action: "photo", slot, photo };
     } else return response({ error: "Acción inválida." }, 400);
     return await withUser(request, cfg, async (token) => {
       const result = await supabase(cfg, token, "/rest/v1/rpc/mari_date_write", {

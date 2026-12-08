@@ -3,15 +3,21 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import Drawing from "./Canvas";
+import RoundPhoto from "./RoundPhoto";
 import { favorites, rounds } from "./rounds";
 
-type Entry = { own: boolean; title: string; url: string; drawing: string | null };
+type Entry = { own: boolean; title: string; url: string; drawing: string | null; callPhoto: string | null; songPhoto: string | null };
 type Snapshot = { nickname: string | null; round: number; entries: Entry[] };
 const endpoint = "/api/mari/cita";
+function photoSource(round: number, side: "mine" | "other", slot: "call" | "song", version?: string | null) {
+  return version ? endpoint + "?round=" + round + "&photo=" + side + "-" + slot + "&v=" + encodeURIComponent(version) : null;
+}
+
 const roundNumber = (round: number) => String(round).padStart(2, "0");
 
-function Music({ mine, other, busy, save }: {
-  mine?: Entry; other?: Entry; busy: boolean; save: (title: string, url: string) => Promise<boolean>;
+function Music({ mine, other, busy, round, save, savePhoto }: {
+  mine?: Entry; other?: Entry; busy: boolean; round: number;
+  save: (title: string, url: string) => Promise<boolean>; savePhoto: (photo: string | null) => Promise<boolean>;
 }) {
   const [editing, setEditing] = useState(false);
   return <section className="date-paper date-music" aria-labelledby="date-music-title">
@@ -34,6 +40,10 @@ function Music({ mine, other, busy, save }: {
       <div className="date-actions"><button className="date-primary" disabled={busy}>Guardar canción</button>
         <button type="button" className="date-text" onClick={() => setEditing(false)}>Cancelar</button></div>
     </form> : <button type="button" className="date-text" onClick={() => setEditing(true)}>{mine?.title ? "Cambiar mi canción" : "Agregar mi canción"}</button>}
+    <div className="date-round-photos">
+      <RoundPhoto label="Foto de tu canción" source={photoSource(round, "mine", "song", mine?.songPhoto)} save={savePhoto} busy={busy} />
+      <RoundPhoto label="Foto de su canción" source={photoSource(round, "other", "song", other?.songPhoto)} />
+    </div>
   </section>;
 }
 
@@ -107,8 +117,7 @@ export default function DateRoom() {
     finally { setBusy(false); }
   }
 
-  async function save(payload: object, success: string) {
-    const target = activeRound.current;
+  async function save(payload: object, success: string, target = activeRound.current) {
     setBusy(true);
     setMessage("");
     try {
@@ -120,7 +129,7 @@ export default function DateRoom() {
         if (result.status === 401) { setSnapshot(null); setMode("signin"); }
         throw new Error((await result.json()).error ?? "Vuelve a iniciar sesión.");
       }
-      await load(target, true);
+      await load(activeRound.current, true);
       setMessage(success);
       return true;
     } catch (error) {
@@ -187,8 +196,9 @@ export default function DateRoom() {
                 <button type="button" className="date-text" disabled={round === 20 || busy} onClick={() => go(round + 1)}>Siguiente →</button>
               </div>
             </section>
-            <Music key={round} mine={mine} other={other} busy={busy}
-              save={(title, url) => save({ action: "song", title, url }, "Canción guardada para los dos.")} />
+            <Music key={round} round={round} mine={mine} other={other} busy={busy}
+              save={(title, url) => save({ action: "song", title, url }, "Canción guardada para los dos.")}
+              savePhoto={(photo) => save({ action: "photo", slot: "song", photo }, photo ? "Foto de la canción guardada." : "Foto retirada.", round)} />
           </div>
           <div className="date-column">
             <Drawing key={(snapshot?.nickname ?? "mari") + ":" + round} localKey={"mari.cita:" + (snapshot?.nickname ?? "mari") + ":" + round}
@@ -203,6 +213,15 @@ export default function DateRoom() {
                     <img src={endpoint + "?round=" + round + "&drawing=" + side + "&v=" + entry.drawing} alt={label + " de esta ronda"} />
                   </a> : <p>Por compartir</p>}
                 </figure>)}
+              </div>
+            </section>
+            <section className="date-paper date-call" aria-labelledby="date-call-title">
+              <h2 id="date-call-title">Fotos de la videollamada</h2>
+              <p>Cada uno puede guardar una captura o foto de esta ronda.</p>
+              <div key={round} className="date-round-photos">
+                <RoundPhoto label="Tu foto de la videollamada" source={photoSource(round, "mine", "call", mine?.callPhoto)} busy={busy}
+                  save={(photo) => save({ action: "photo", slot: "call", photo }, photo ? "Foto de la videollamada guardada." : "Foto retirada.", round)} />
+                <RoundPhoto label="Su foto de la videollamada" source={photoSource(round, "other", "call", other?.callPhoto)} />
               </div>
             </section>
           </div>
