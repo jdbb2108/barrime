@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type PointerEvent } from "react";
 const palette = [["Ciruela", "#4a2645"], ["Rosa", "#bc5062"], ["Azul", "#356779"], ["Ocre", "#aa6529"], ["Verde", "#52733d"], ["Carbón", "#25242b"], ["Violeta", "#7957b2"], ["Coral", "#d36d4d"]];
 const width = 900;
 const height = 780;
+const pngName = "dibujo-de-la-cita.png";
 type Frame = { image: ImageData; dirty: boolean };
 
 export default function Drawing({ localKey, busy, share }: {
@@ -25,6 +26,13 @@ export default function Drawing({ localKey, busy, share }: {
   const [undoCount, setUndoCount] = useState(0);
   const [redoCount, setRedoCount] = useState(0);
   const [storageIssue, setStorageIssue] = useState(false);
+  const [exported, setExported] = useState<{ url: string; file: File; canShare: boolean } | null>(null);
+  const [exportError, setExportError] = useState("");
+
+  useEffect(() => {
+    if (!exported) return;
+    return () => URL.revokeObjectURL(exported.url);
+  }, [exported]);
 
   useEffect(() => {
     const element = canvas.current;
@@ -135,10 +143,38 @@ export default function Drawing({ localKey, busy, share }: {
   }
 
   function download() {
-    const link = document.createElement("a");
-    link.download = "dibujo-de-la-cita.png";
-    link.href = canvas.current?.toDataURL("image/png") ?? "";
-    link.click();
+    const element = canvas.current;
+    if (!element) return;
+    setExportError("");
+    try {
+      // Encode within the tap so the browser can start a download immediately.
+      const encoded = element.toDataURL("image/png").split(",")[1];
+      if (!encoded) throw new Error("PNG unavailable");
+      const bytes = Uint8Array.from(atob(encoded), (character) => character.charCodeAt(0));
+      const file = new File([bytes], pngName, { type: "image/png" });
+      const canShare = typeof navigator.share === "function" && navigator.canShare?.({ files: [file] }) === true;
+      const url = URL.createObjectURL(file);
+      setExported({ url, file, canShare });
+      const link = document.createElement("a");
+      link.download = pngName;
+      link.href = url;
+      link.hidden = true;
+      document.body.append(link);
+      link.click();
+      window.setTimeout(() => link.remove(), 1000);
+    } catch {
+      setExportError("No se pudo preparar el PNG. Intenta descargarlo de nuevo.");
+    }
+  }
+
+  async function sharePng(file: File) {
+    setExportError("");
+    try { await navigator.share({ files: [file] }); }
+    catch (error) {
+      if (!(error instanceof DOMException && error.name === "AbortError")) {
+        setExportError("No se pudo abrir el menú del celular. Usa «Abrir PNG» para ver y guardar la imagen.");
+      }
+    }
   }
 
   return <section className="date-paper date-board" data-expanded={expanded} aria-labelledby="date-board-title">
@@ -172,5 +208,11 @@ export default function Drawing({ localKey, busy, share }: {
         if (image) void share(image);
       }}>Compartir dibujo</button>
     </div>
+    {exported && <div className="date-export" aria-label="Archivo del dibujo">
+      <span>Si el archivo no se descargó, abre la imagen para guardarla.</span>
+      <a className="date-text" href={exported.url} target="_blank" rel="noopener">Abrir PNG</a>
+      {exported.canShare && <button type="button" className="date-text" onClick={() => void sharePng(exported.file)}>Compartir PNG</button>}
+    </div>}
+    {exportError && <p role="alert">{exportError}</p>}
   </section>;
 }

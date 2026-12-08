@@ -172,3 +172,7 @@
   .date-colors { padding-inline: .25rem; }
 }
 @media (prefers-reduced-motion: reduce) { .date-theme-card { transition: none; } }
+
+.date-export { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem .65rem; margin-top: .55rem; }
+.date-export span { font-size: .78rem; color: var(--date-muted); }
+.date-export a { display: inline-flex; align-items: center; font-size: .85rem; font-weight: 600; }
