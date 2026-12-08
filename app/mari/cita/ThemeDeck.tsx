@@ -31,12 +31,12 @@ export default function ThemeDeck({ current, open }: { current: number; open: (r
 
   return <section className="date-deck" aria-labelledby="date-deck-title">
     <div className="date-deck-title">
-      <div><h2 id="date-deck-title">¿Qué dibujamos hoy?</h2><p>Desliza a la izquierda para pasar y a la derecha para abrir.</p></div>
-      <label>Temática<select value={filter} onChange={(event) => {
+      <div><h2 id="date-deck-title">¿De qué tenemos ganas hoy?</h2><p>¿Les provoca esta? Deslicen a la derecha para abrirla. A la izquierda, pasan a otra.</p></div>
+      <label>Tipo de ronda<select value={filter} onChange={(event) => {
         const value = event.target.value;
         setFilter(value === "all" || value === "favorites" ? value : Number(value));
         setIndex(0);
-      }}><option value="all">Todas · 40</option><option value="favorites">Las favoritas</option>
+      }}><option value="all">Todas · 40</option><option value="favorites">Las que más nos gustaron</option>
         {themes.map(({ name }, i) => <option key={name} value={i}>{name}</option>)}
       </select></label>
     </div>
@@ -61,10 +61,10 @@ export default function ThemeDeck({ current, open }: { current: number; open: (r
     </div>
     <div className="date-deck-actions">
       <button className="date-text" type="button" onClick={() => next(-1)} aria-label="Tarjeta anterior">↶</button>
-      <button className="date-text" type="button" onClick={() => next()}>← Pasar</button>
-      <button className="date-primary" type="button" onClick={() => open(number)}>Elegir tarjeta →</button>
+      <button className="date-text" type="button" onClick={() => next()}>← Otra tarjeta</button>
+      <button className="date-primary" type="button" onClick={() => open(number)}>Jugar esta →</button>
     </div>
-    <details className="date-all-rounds"><summary>Buscar entre las 40 tarjetas</summary><label>Tarjeta<select value="" onChange={(event) => open(Number(event.target.value))}>
+    <details className="date-all-rounds"><summary>Ver las 40 tarjetas</summary><label>Tarjeta<select value="" onChange={(event) => open(Number(event.target.value))}>
       <option value="" disabled>Elige una tarjeta</option>
       {rounds.map(([title], i) => <option key={title} value={i + 1}>{i + 1} · {title}</option>)}
     </select></label></details>

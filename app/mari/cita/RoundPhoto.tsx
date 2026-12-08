@@ -26,7 +26,7 @@ export default function RoundPhoto({ label, source, save, busy }: PhotoProps) {
       const jpeg = await preparePhoto(file, 600_000);
       await save(jpeg);
     } catch (caught) {
-      setError(caught instanceof Error && !(caught instanceof DOMException) ? caught.message : "No pudimos abrir la imagen. Prueba con JPG, PNG o WebP.");
+      setError(caught instanceof Error && !(caught instanceof DOMException) ? caught.message : "Esta imagen no se pudo abrir. Prueba con una foto JPG, PNG o WebP.");
     } finally { setWorking(false); }
   }
 
@@ -42,7 +42,7 @@ export default function RoundPhoto({ label, source, save, busy }: PhotoProps) {
     {source ? <a href={source} target="_blank" rel="noopener noreferrer" aria-label={"Ampliar " + label.toLowerCase()}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={source} alt={label} loading="lazy" decoding="async" />
-    </a> : !save && <p>Por compartir</p>}
+    </a> : !save && <p>Todavía no hay foto aquí.</p>}
     {save && <div className="date-photo-actions" aria-labelledby={id}>
       <input ref={input} type="file" accept="image/*" hidden aria-label={"Seleccionar " + label.toLowerCase()} onChange={(event) => {
         const file = event.currentTarget.files?.[0];

@@ -144,7 +144,7 @@ export default function Drawing({ localKey, busy, share }: {
   return <section className="date-paper date-board" data-expanded={expanded} aria-labelledby="date-board-title">
     <div className="date-board-head"><h2 id="date-board-title">Tu dibujo</h2>
       <button type="button" ref={focusButton} className="date-text" aria-pressed={expanded} onClick={() => setExpanded(!expanded)}>
-        {expanded ? "Salir del modo amplio" : "Ampliar lienzo"}
+        {expanded ? "Volver al tamaño normal" : "Ampliar lienzo"}
       </button>
     </div>
     <div className="date-tools" aria-label="Herramientas de dibujo">
@@ -157,16 +157,16 @@ export default function Drawing({ localKey, busy, share }: {
         <button type="button" className="date-text" aria-pressed={eraser} onClick={() => setEraser(!eraser)}>Borrador</button>
         <button type="button" className="date-text" disabled={!undoCount} onClick={() => restore("undo")}>Deshacer</button>
         <button type="button" className="date-text" disabled={!redoCount} onClick={() => restore("redo")}>Rehacer</button>
-        <button type="button" className="date-text" aria-pressed={grid} onClick={() => setGrid(!grid)}>Guía</button>
-        <button type="button" className="date-text" disabled={!ready || !dirty} onClick={clear}>Limpiar</button>
+        <button type="button" className="date-text" aria-pressed={grid} onClick={() => setGrid(!grid)}>Puntos guía</button>
+        <button type="button" className="date-text" disabled={!ready || !dirty} onClick={clear}>Borrar todo</button>
       </div>
     </div>
     <div className="date-canvas-wrap"><canvas ref={canvas} width={width} height={height} aria-label="Lienzo de dibujo" data-grid={grid}
       onPointerDown={(event) => stroke(event, true)} onPointerMove={(event) => stroke(event, false)}
       onPointerUp={finish} onPointerCancel={finish} onLostPointerCapture={finish} /></div>
     <div className="date-board-foot">
-      <small>{storageIssue ? "Este navegador no pudo guardar tu borrador." : "Tu borrador se guarda en este dispositivo."}</small>
-      <button type="button" className="date-text" disabled={!dirty} onClick={download}>Descargar PNG</button>
+      <small>{storageIssue ? "El borrador no se pudo guardar aquí. Puedes descargarlo o compartirlo." : "Tu borrador queda en este dispositivo. Compártelo cuando quieras mostrarlo."}</small>
+      <button type="button" className="date-text" disabled={!dirty} onClick={download}>Descargar dibujo</button>
       <button type="button" className="date-primary" disabled={busy || !dirty} onClick={() => {
         const image = canvas.current?.toDataURL("image/png").split(",")[1];
         if (image) void share(image);
