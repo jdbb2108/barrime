@@ -1,0 +1,104 @@
+.date-site {
+  --date-ink: #392b3c;
+  --date-muted: #655568;
+  --date-wine: #633750;
+  --date-cream: #fff9ec;
+  --date-line: #dccabb;
+  background: #f3e8d8;
+  color: var(--date-ink);
+  min-height: 100svh;
+  font-family: system-ui, sans-serif;
+}
+.date-site *, .date-site *::before, .date-site *::after { box-sizing: border-box; }
+.date-shell { max-width: 73rem; margin: auto; padding: 0 clamp(.85rem, 4vw, 2.8rem) 3rem; }
+.date-header, .date-header nav, .date-actions, .date-step, .date-board-head, .date-board-foot {
+  display: flex; align-items: center; flex-wrap: wrap; gap: .55rem;
+}
+.date-header { justify-content: space-between; padding: .78rem 0; }
+.date-header > span { font: 500 1.3rem Georgia, serif; }
+.date-header a { padding: .5rem .65rem; color: var(--date-wine); border-radius: 1.5rem; font-size: .86rem; }
+.date-header a[aria-current] { background: #e8d1cb; }
+.date-hero {
+  display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(6rem, .65fr); align-items: center; gap: 1rem;
+  background: radial-gradient(ellipse at right, #69465c, transparent 72%), #3a293e;
+  color: #fff5e0; padding: clamp(1.25rem, 5vw, 3rem); border-radius: 1.3rem; overflow: hidden;
+}
+.date-hero h1 { margin: 0; font: 400 clamp(2.7rem, 8.2vw, 6rem)/.91 Georgia, serif; letter-spacing: -.065em; }
+.date-hero h1 span { color: #f1afac; }
+.date-hero p { color: #f2dbde; line-height: 1.45; max-width: 34ch; margin: .8rem 0 0; }
+.date-hero-record {
+  display: grid; place-items: center; margin-inline: auto; width: min(100%, 11.5rem); aspect-ratio: 1;
+  border-radius: 50%; border: 1px solid #9b7b91; transform: rotate(-13deg);
+  background: repeating-radial-gradient(circle, #3b293c 0 4px, #715267 5px 6px, #4a334b 7px 9px);
+  box-shadow: .65rem .65rem 0 #2e203378;
+}
+.date-hero-record span {
+  display: grid; place-items: center; width: 42%; aspect-ratio: 1; border-radius: 50%;
+  background: #edafaa; color: #64384f; font: clamp(1.05rem, 3vw, 2rem)/1 Georgia, serif;
+}
+.date-site :is(a, button, summary, input, select):focus-visible { outline: 2px solid #a05e79; outline-offset: 3px; }
+.date-site button { cursor: pointer; font: 600 .85rem/1.25 system-ui, sans-serif; }
+.date-site button:disabled { opacity: .58; cursor: default; }
+.date-primary, .date-text {
+  min-height: 2.65rem; padding: .5rem .8rem; border: 1px solid var(--date-wine); border-radius: .65rem;
+}
+.date-primary { background: var(--date-wine); color: #fffbef; }
+.date-primary:hover:not(:disabled) { background: #4a2645; }
+.date-text { background: transparent; color: var(--date-wine); }
+.date-text:hover:not(:disabled), .date-text[aria-pressed=true] { background: #f0dde3; }
+.date-paper {
+  min-width: 0; border: 1px solid var(--date-line); background: var(--date-cream);
+  border-radius: 1rem; padding: clamp(.85rem, 2.5vw, 1.4rem); box-shadow: 0 .4rem .9rem #5335220b;
+}
+.date-paper :is(h2, h3) { margin: 0; letter-spacing: -.018em; }
+.date-paper h2 { font: 400 clamp(1.35rem, 3vw, 1.9rem)/1.1 Georgia, serif; }
+.date-paper p { margin: .65rem 0; line-height: 1.5; color: var(--date-muted); }
+.date-status { color: var(--date-wine); background: #f9f0e7; border-radius: .65rem; padding: .75rem; }
+.date-round-nav { display: flex; align-items: flex-end; justify-content: space-between; gap: .75rem; flex-wrap: wrap; margin-block: 1rem; }
+.date-round-nav label { flex: 0 1 28rem; }
+.date-site label { font-size: .85rem; font-weight: 650; display: grid; gap: .35rem; min-width: 0; }
+.date-site :is(input, select) { width: 100%; min-height: 2.65rem; padding: .48rem .6rem; border: 1px solid #b8a2ad; border-radius: .55rem; font: 400 1rem/1.3 system-ui, sans-serif; color: var(--date-ink); background: #fffcf4; }
+.date-layout { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.25fr); gap: .9rem; align-items: start; }
+.date-column { display: grid; min-width: 0; gap: .9rem; }
+.date-layout .date-prompt { background: #f6e2df; border-color: #ddbec4; }
+.date-prompt .date-counter { color: var(--date-wine); margin-top: 0; font-size: .78rem; font-weight: 700; }
+.date-prompt h2 { max-width: 19ch; font-size: clamp(1.75rem, 4.1vw, 2.9rem); }
+.date-question { margin: .9rem 0 .65rem; border-block: 1px solid #d7afbd; padding: .62rem 0; }
+.date-site summary { font-weight: 680; color: var(--date-wine); cursor: pointer; }
+.date-question p { color: var(--date-ink); }
+.date-step { justify-content: space-between; }
+.date-board-head, .date-board-foot { justify-content: space-between; }
+.date-board-head span, .date-board-foot small { color: var(--date-muted); font-size: .78rem; }
+.date-tools, .date-colors { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem; }
+.date-tools { margin: .75rem 0 .55rem; }
+.date-tools button { min-height: 2.05rem; padding: .35rem .48rem; font-size: .76rem; }
+.date-colors { gap: .5rem; padding: .32rem .45rem; }
+.date-colors button { min-height: 0; width: 1.38rem; height: 1.38rem; border: 0; border-radius: 50%; }
+.date-colors button[aria-pressed=true] { outline: 2px solid var(--date-wine); outline-offset: 2px; }
+.date-board canvas {
+  display: block; width: 100%; height: auto; touch-action: none; cursor: crosshair; border-radius: .55rem;
+  background: radial-gradient(circle, #d9c9b6 1px, transparent 1px) #fffcf3; background-size: 15px 15px;
+}
+.date-board-foot { margin-top: .65rem; }
+.date-records { display: grid; gap: .55rem; margin: .7rem 0; }
+.date-records > div { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .65rem; border: 1px solid var(--date-line); border-radius: .6rem; padding: .55rem; }
+.date-record { display: grid; place-items: center; width: 2.25rem; aspect-ratio: 1; border-radius: 50%; background: #efdae3; color: var(--date-wine); }
+.date-records h3 { font-size: .76rem; color: var(--date-muted); }
+.date-records :is(a, strong) { display: block; color: var(--date-wine); overflow-wrap: anywhere; }
+.date-records a { font-size: .83rem; }
+.date-song-form, .date-signin { display: grid; gap: .7rem; }
+.date-signin { max-width: 28rem; margin-top: 1rem; }
+.date-gallery > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; margin-top: .75rem; }
+.date-gallery figure { margin: 0; min-width: 0; border: 1px dashed var(--date-line); border-radius: .7rem; overflow: hidden; }
+.date-gallery figcaption { color: var(--date-wine); padding: .5rem .65rem; font-size: .85rem; font-weight: 670; }
+.date-gallery img { display: block; width: 100%; height: auto; background: #fff; }
+.date-gallery p { margin: .2rem .65rem .65rem; font-size: .86rem; }
+.date-favorites { margin-top: .9rem; }
+.date-favorites .date-actions { margin-top: .7rem; }
+@media (max-width: 48rem) { .date-layout { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 26rem) {
+  .date-hero { grid-template-columns: minmax(0, 1fr) 4.5rem; gap: .6rem; }
+  .date-hero h1 { font-size: clamp(2.3rem, 11vw, 3.3rem); }
+  .date-hero p { font-size: .84rem; }
+  .date-board-foot small { flex-basis: 100%; }
+}

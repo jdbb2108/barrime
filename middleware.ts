@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
-const availablePages = new Set(["/", "/matcha", "/mari/nutricion", "/mari/ejercicio", "/mari/bitacora", "/mari/lejos"]);
+const availablePages = new Set(["/", "/matcha", "/mari/nutricion", "/mari/ejercicio", "/mari/bitacora", "/mari/lejos", "/mari/cita"]);
 
 const mariAppAssets = new Set(["/mari-push.js", "/mari.webmanifest", "/mari-push-192.png", "/mari-push-512.png"]);
 

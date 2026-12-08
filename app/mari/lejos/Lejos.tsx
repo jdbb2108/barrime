@@ -192,6 +192,7 @@ export default function Lejos() {
         <nav aria-label="Cuaderno de Mari">
           <Link href="/mari/bitacora">Bitácora</Link><Link href="/mari/nutricion">Nutrición</Link><Link href="/mari/ejercicio">Ejercicio</Link>
           <Link href="/mari/lejos" aria-current="page">Lejos</Link>
+          <Link href="/mari/cita">La cita</Link>
         </nav>
       </header>
       <section className="lejos-hero" aria-labelledby="lejos-title">

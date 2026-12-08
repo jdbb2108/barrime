@@ -1,0 +1,24 @@
+export const rounds = [
+  ["Un premio por hacer el oso", "¿Qué vez hiciste el oso tan convencido de que todo te estaba saliendo bien que ahora te da risa recordarlo? ¿En qué segundo entendiste lo que estaba pasando?", "Dibuja el premio que te habrían dado por ese momento."],
+  ["Una criatura que vive en tu nevera", "Si una criatura viviera contigo una semana y aprendiera tus hábitos sin hablarte, ¿qué costumbre tuya copiaría? ¿De quién crees que la aprendiste tú?", "Dibuja a la criatura imitando esa costumbre."],
+  ["Una caja de sonidos de tu casa", "Si pudieras volver a oír un sonido de la casa donde creciste, ¿cuál escogerías? ¿Qué sabías que estaba pasando con solo escucharlo?", "Dibuja lo que verías justo al abrir la caja."],
+  ["El anuncio de una compra absurda", "¿Qué fue lo primero que te compraste con plata que ganaste tú? ¿Qué significaba poder comprártelo en ese momento?", "Hazle el anuncio más exagerado que se te ocurra."],
+  ["Una postal de un lugar que olía rico", "¿Qué olor reconocerías con los ojos cerrados? Si pudieras volver al lugar al que te lleva, ¿a quién esperarías encontrar ahí?", "Dibuja una postal de ese lugar y deja una pista del olor."],
+  ["Algo que salió mal, dibujado como victoria", "¿Qué plan te salió al revés y terminó regalándote algo que agradeces? Si hubieras podido arreglarlo en ese momento, ¿qué te habrías perdido?", "Divide el dibujo en dos: el plan y lo que terminó pasando."],
+  ["El reglamento de un club que solo tú dirigirías", "¿Qué te tomas demasiado en serio para lo insignificante que parece? ¿Cuándo te descubriste defendiendo eso con toda el alma?", "Dibuja el escudo de tu club y su regla más importante."],
+  ["Un villano que en realidad tenía razón", "¿Qué personaje de una película, serie o libro te caía mal hasta que empezaste a entenderlo? ¿Qué le concederías hoy?", "Dibuja al personaje haciendo algo que pocos le reconocerían."],
+  ["La mejor excusa ilustrada", "Cuéntame una vez en que dijiste que no tenías tiempo, pero en realidad no querías ir. ¿Qué te habría gustado poder decir con toda tranquilidad?", "Haz dos viñetas: lo que dijiste y lo que querías decir."],
+  ["Dos personas en una fila larguísima", "¿Qué conversación inesperada con un desconocido todavía recuerdas? ¿Qué te contó, o qué le contaste tú, que jamás habrías imaginado al verlo?", "Dibuja el encuentro y deja un globo de diálogo vacío."],
+  ["Un huequito en medio de una ciudad gigante", "¿En qué lugar te has sentido extrañamente en casa siendo visitante? ¿Qué pasó ahí que te hizo bajar el ritmo?", "Dibuja ese rincón con un detalle que alguien de paso ignoraría."],
+  ["La escena antes de atreverte", "¿Cuándo dijiste «hágale» antes de sentirte listo? Cuéntame el minuto anterior: ¿dónde estabas y qué fue lo que te hizo dar el paso?", "Dibuja el fotograma que va justo antes del «hágale»."],
+  ["Una receta imposible de copiar", "¿Qué sabe hacer alguien de tu familia o de tu círculo que tú quisieras aprender exactamente a su manera? ¿Qué te gustaría poder conservar de esa persona al hacerlo?", "Dibuja sus manos haciendo lo que te gustaría aprender."],
+  ["Una carta con una línea tachada", "¿Qué consejo les das a los demás con toda claridad y te cuesta aplicarte? ¿Cuándo fue la última vez que te descubriste haciendo lo contrario?", "Ilustra el consejo y tacha el detalle que contradice tu historia."],
+  ["La escena eliminada de una noche memorable", "¿Qué noche recuerdas por algo que pasó después de que el plan oficial ya se había acabado? ¿Quién se quedó y qué hizo que valiera la pena?", "Dibuja una escena que iría después de los créditos."],
+  ["Una mascota para tu paciencia", "Si tu paciencia fuera un animal, ¿con quién se echaría tranquila y en qué situación saldría corriendo? Cuéntame la última vez que la perdiste por una bobada.", "Dibuja a la mascota tranquila y luego a punto de salir corriendo."],
+  ["Un diploma por algo que dejaste de hacer", "¿Qué dejaste de hacer por quedar bien con alguien? ¿Qué recuerdas de la primera vez que hiciste lo que de verdad querías?", "Dibuja el diploma que le entregarías a esa versión tuya."],
+  ["La atracción en un solo fotograma", "¿Qué te puede mover más que un piropo bien dicho? Puede ser una mirada, una voz o un gesto. ¿Recuerdas una vez en que ese detalle te cambió toda la noche?", "Dibuja el instante en que te diste cuenta. Una silueta basta."],
+  ["Una cabina que te presta otra voz", "Si por una noche te prestaran la voz y la seguridad de alguien más, ¿qué te atreverías a decir en público? ¿A quién te gustaría que le llegara?", "Dibuja la cabina y deja una pista de quién está escuchando."],
+  ["El pronóstico del clima para tu próxima etapa", "¿Qué te empieza a ilusionar últimamente y todavía no le has contado a casi nadie? ¿Qué pasó para que empezaras a imaginarlo?", "Dibuja tu pronóstico como si fueras a presentarlo en las noticias."],
+] as const;
+
+export const favorites = [1, 3, 6, 10, 12, 18] as const;

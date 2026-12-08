@@ -1,0 +1,218 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import Drawing from "./Canvas";
+import { favorites, rounds } from "./rounds";
+
+type Entry = { own: boolean; title: string; url: string; drawing: string | null };
+type Snapshot = { nickname: string | null; round: number; entries: Entry[] };
+const endpoint = "/api/mari/cita";
+const roundNumber = (round: number) => String(round).padStart(2, "0");
+
+function Music({ mine, other, busy, save }: {
+  mine?: Entry; other?: Entry; busy: boolean; save: (title: string, url: string) => Promise<boolean>;
+}) {
+  const [editing, setEditing] = useState(false);
+  return <section className="date-paper date-music" aria-labelledby="date-music-title">
+    <h2 id="date-music-title">Dos canciones</h2>
+    <p>Quien abre la ronda elige la primera. El otro elige la segunda después de escuchar la historia.</p>
+    <div className="date-records">
+      {[{ label: "Tu canción", entry: mine }, { label: "Su canción", entry: other }].map(({ label, entry }) => <div key={label}>
+        <span className="date-record" aria-hidden="true">♪</span>
+        <div><h3>{label}</h3>{entry?.title ? <strong>{entry.title}</strong> : <span>Por elegir</span>}
+          {entry?.url && /^https:\/\//.test(entry.url) && <a href={entry.url} target="_blank" rel="noopener noreferrer">Escuchar <span aria-hidden="true">↗</span></a>}</div>
+      </div>)}
+    </div>
+    {editing ? <form className="date-song-form" onSubmit={async (event) => {
+      event.preventDefault();
+      const fields = new FormData(event.currentTarget);
+      if (await save(String(fields.get("title")), String(fields.get("url")))) setEditing(false);
+    }}>
+      <label>Canción y artista<input name="title" defaultValue={mine?.title} maxLength={140} required /></label>
+      <label>Enlace de Spotify, YouTube u otro servicio (opcional)<input name="url" type="url" defaultValue={mine?.url} maxLength={2048} /></label>
+      <div className="date-actions"><button className="date-primary" disabled={busy}>Guardar canción</button>
+        <button type="button" className="date-text" onClick={() => setEditing(false)}>Cancelar</button></div>
+    </form> : <button type="button" className="date-text" onClick={() => setEditing(true)}>{mine?.title ? "Cambiar mi canción" : "Agregar mi canción"}</button>}
+  </section>;
+}
+
+export default function DateRoom() {
+  const [round, setRound] = useState(1);
+  const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
+  const [mode, setMode] = useState<"loading" | "signin" | "ready" | "error">("loading");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const activeRound = useRef(1);
+  const requestSequence = useRef(0);
+
+  const load = useCallback(async (target: number, background = false) => {
+    const sequence = ++requestSequence.current;
+    try {
+      const result = await fetch(endpoint + "?round=" + target, { cache: "no-store" });
+      const data = await result.json();
+      if (activeRound.current !== target || requestSequence.current !== sequence) return;
+      if (result.status === 401) { setSnapshot(null); setMode("signin"); return; }
+      if (!result.ok || data.round !== target || !Array.isArray(data.entries)) throw new Error(data.error || "No pudimos abrir la ronda.");
+      setSnapshot(data);
+      setMode("ready");
+    } catch (error) {
+      if (!background && activeRound.current === target && requestSequence.current === sequence) {
+        setMessage(error instanceof Error ? error.message : "No pudimos abrir la ronda.");
+        setMode("error");
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    const requested = Number(new URL(window.location.href).searchParams.get("ronda"));
+    const initial = Number.isInteger(requested) && requested >= 1 && requested <= rounds.length ? requested : 1;
+    activeRound.current = initial;
+    setRound(initial);
+    void load(initial);
+  }, [load]);
+
+  useEffect(() => {
+    if (mode !== "ready" || busy) return;
+    const refresh = () => { if (!document.hidden) void load(activeRound.current, true); };
+    const timer = window.setInterval(refresh, 4500);
+    window.addEventListener("focus", refresh);
+    return () => { window.clearInterval(timer); window.removeEventListener("focus", refresh); };
+  }, [busy, load, mode]);
+
+  function go(target: number) {
+    if (target < 1 || target > rounds.length || target === activeRound.current) return;
+    activeRound.current = target;
+    setRound(target);
+    setMessage("");
+    const link = new URL(window.location.href);
+    link.searchParams.set("ronda", String(target));
+    window.history.replaceState(null, "", link);
+    if (mode === "ready") void load(target);
+  }
+
+  async function signIn(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const fields = new FormData(event.currentTarget);
+    setBusy(true);
+    setMessage("");
+    try {
+      const result = await fetch("/api/mari/session", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: fields.get("email"), password: fields.get("password") }),
+      });
+      if (!result.ok) throw new Error((await result.json()).error);
+      await load(activeRound.current);
+    } catch (error) { setMessage(error instanceof Error ? error.message : "No pudimos iniciar sesión."); }
+    finally { setBusy(false); }
+  }
+
+  async function save(payload: object, success: string) {
+    const target = activeRound.current;
+    setBusy(true);
+    setMessage("");
+    try {
+      const result = await fetch(endpoint, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ round: target, ...payload }),
+      });
+      if (!result.ok) {
+        if (result.status === 401) { setSnapshot(null); setMode("signin"); }
+        throw new Error((await result.json()).error ?? "Vuelve a iniciar sesión.");
+      }
+      await load(target, true);
+      setMessage(success);
+      return true;
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "No pudimos compartirlo.");
+      return false;
+    } finally { setBusy(false); }
+  }
+
+  async function copyRound() {
+    const link = new URL(window.location.href);
+    link.searchParams.set("ronda", String(round));
+    try { await navigator.clipboard.writeText(link.href); setMessage("Enlace de la ronda copiado."); }
+    catch { setMessage("Copia la dirección de esta página para compartir la ronda."); }
+  }
+
+  const [theme, question, prompt] = rounds[round - 1];
+  const entries = snapshot?.round === round ? snapshot.entries : [];
+  const mine = entries.find((entry) => entry.own);
+  const other = entries.find((entry) => !entry.own);
+
+  return <main className="date-site">
+    <div className="date-shell">
+      <header className="date-header"><span>✦ Mari</span><nav aria-label="Mari">
+        <Link href="/mari/lejos">Lejos</Link><Link href="/mari/bitacora">Bitácora</Link><Link href="/mari/cita" aria-current="page">La cita</Link>
+      </nav></header>
+      <section className="date-hero">
+        <div><h1>Dibuja conmigo<span>.</span></h1><p>Veinte rondas. En cada una, un dibujo, una pregunta y una canción de cada uno.</p></div>
+        <div className="date-hero-record" aria-hidden="true"><span>♥</span></div>
+      </section>
+      {message && <p className="date-status" role="status">{message}</p>}
+      {mode === "loading" && <p role="status">Abriendo la cita…</p>}
+      {mode === "error" && <button className="date-primary" onClick={() => { setMessage(""); void load(round); }}>Volver a intentar</button>}
+      {mode === "signin" && <form className="date-paper date-signin" onSubmit={signIn}>
+        <h2>Entren con sus cuentas de Mari</h2>
+        <label>Correo<input name="email" type="email" autoComplete="username" required /></label>
+        <label>Contraseña<input name="password" type="password" autoComplete="current-password" required /></label>
+        <button className="date-primary" disabled={busy}>Entrar a la cita</button>
+      </form>}
+      {mode === "ready" && <>
+        <div className="date-round-nav">
+          <label>Elegir ronda<select value={round} disabled={busy} onChange={(event) => go(Number(event.target.value))}>
+            {rounds.map(([name], index) => <option value={index + 1} key={name}>{roundNumber(index + 1)} · {name}</option>)}
+          </select></label>
+          <div className="date-actions">
+            <button type="button" className="date-text" disabled={busy} onClick={() => {
+              const alternatives = rounds.map((_, index) => index + 1).filter((number) => number !== round);
+              go(alternatives[Math.floor(Math.random() * alternatives.length)]);
+            }}>Al azar</button>
+            <button type="button" className="date-text" onClick={() => void copyRound()}>Copiar enlace de ronda</button>
+          </div>
+        </div>
+        <div className="date-layout">
+          <div className="date-column">
+            <section className="date-paper date-prompt" aria-labelledby="date-round-title">
+              <p className="date-counter">Ronda {roundNumber(round)} de 20</p>
+              <h2 id="date-round-title">{theme}</h2>
+              <p>{prompt}</p>
+              <details key={round} className="date-question">
+                <summary>Abrir la pregunta</summary>
+                <p>{question}</p>
+              </details>
+              <div className="date-step">
+                <button type="button" className="date-text" disabled={round === 1 || busy} onClick={() => go(round - 1)}>← Anterior</button>
+                <button type="button" className="date-text" disabled={round === 20 || busy} onClick={() => go(round + 1)}>Siguiente →</button>
+              </div>
+            </section>
+            <Music key={round} mine={mine} other={other} busy={busy}
+              save={(title, url) => save({ action: "song", title, url }, "Canción guardada para los dos.")} />
+          </div>
+          <div className="date-column">
+            <Drawing key={(snapshot?.nickname ?? "mari") + ":" + round} localKey={"mari.cita:" + (snapshot?.nickname ?? "mari") + ":" + round}
+              busy={busy} share={(drawing) => save({ action: "drawing", drawing }, "Dibujo compartido en esta ronda.")} />
+            <section className="date-paper date-gallery" aria-labelledby="date-gallery-title">
+              <h2 id="date-gallery-title">Lo que dibujaron</h2>
+              <div>
+                {[{ label: "Tu dibujo", side: "mine", entry: mine }, { label: "Su dibujo", side: "other", entry: other }].map(({ label, side, entry }) => <figure key={side}>
+                  <figcaption>{label}</figcaption>
+                  {entry?.drawing ? <a href={endpoint + "?round=" + round + "&drawing=" + side + "&v=" + entry.drawing} target="_blank" rel="noopener noreferrer">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={endpoint + "?round=" + round + "&drawing=" + side + "&v=" + entry.drawing} alt={label + " de esta ronda"} />
+                  </a> : <p>Por compartir</p>}
+                </figure>)}
+              </div>
+            </section>
+          </div>
+        </div>
+        <details className="date-paper date-favorites">
+          <summary>Las seis que elegimos para empezar</summary>
+          <div className="date-actions">{favorites.map((number) => <button type="button" className="date-text" key={number}
+            disabled={busy || number === round} onClick={() => go(number)}>{roundNumber(number)} · {rounds[number - 1][0]}</button>)}</div>
+        </details>
+      </>}
+    </div>
+  </main>;
+}
