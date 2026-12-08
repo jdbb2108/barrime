@@ -19,6 +19,34 @@ export const rounds = [
   ["La atracción en un solo fotograma", "¿Qué te puede mover más que un piropo bien dicho? Puede ser una mirada, una voz o un gesto. ¿Recuerdas una vez en que ese detalle te cambió toda la noche?", "Dibuja el instante en que te diste cuenta. Una silueta basta."],
   ["Una cabina que te presta otra voz", "Si por una noche te prestaran la voz y la seguridad de alguien más, ¿qué te atreverías a decir en público? ¿A quién te gustaría que le llegara?", "Dibuja la cabina y deja una pista de quién está escuchando."],
   ["El pronóstico del clima para tu próxima etapa", "¿Qué te empieza a ilusionar últimamente y todavía no le has contado a casi nadie? ¿Qué pasó para que empezaras a imaginarlo?", "Dibuja tu pronóstico como si fueras a presentarlo en las noticias."],
+  ["El pronóstico de un día imposible", "¿Qué harías durante un día si el clima cambiara cada vez que te cambia el ánimo? ¿Quién notaría primero lo que sientes?", "Dibuja el mapa del tiempo con tres climas imposibles."],
+  ["Una contraseña para entrar a tu mundo", "¿Qué detalle te hace sentir en confianza casi de inmediato con alguien? Cuéntame cuándo te pasó por última vez.", "Inventa y dibuja la llave que abre ese espacio."],
+  ["El restaurante que sirve recuerdos", "¿Qué plato pedirías si también pudieras elegir la mesa y las personas de una comida que ya viviste?", "Dibuja lo que había en la mesa y un detalle de la escena."],
+  ["La radio de los pensamientos raros", "¿Qué tema se te aparece en la cabeza cuando no tienes nada urgente que pensar? ¿Qué te da tanto gusto de darle vueltas?", "Dibuja la radio y los tres diales que solo tú entenderías."],
+  ["Una mochila para tu versión más valiente", "¿Qué momento reciente te hizo pensar que sí puedes hacer algo que antes creías difícil? ¿Qué te ayudó ese día?", "Dibuja lo que llevarías contigo para recordar ese momento."],
+  ["Un museo de errores graciosos", "¿Qué malentendido te tuvo convencido de una cosa absurda durante años? ¿Quién te sacó de la duda?", "Dibuja dos carteles: la versión que creías y la real."],
+  ["La pista de baile después de todos", "¿Qué canción te haría quedarte bailando aunque el lugar estuviera casi vacío? ¿Con quién te daría igual que te vieran?", "Dibuja la pista, la luz y el tipo de paso que harías."],
+  ["Una huerta de cosas que aprendiste tarde", "¿Qué aprendiste de adulto que hoy te parece obvio? ¿En qué situación te habría servido aprenderlo antes?", "Ponle forma de planta a lo que aprendiste."],
+  ["Un ascensor que lleva a un recuerdo", "¿Qué momento tuyo merece una visita de diez minutos aunque nadie lo llamaría un gran acontecimiento?", "Dibuja las puertas abriéndose y lo primero que verías."],
+  ["La oficina de los planes espontáneos", "¿Qué fue lo mejor que pasó una vez que dijiste que sí a un plan sin pensarlo demasiado? ¿Qué casi te hace decir que no?", "Diseña el sello oficial que aprueba ese plan."],
+  ["El observatorio de una obsesión", "¿Qué cosa pequeña observas con más atención de la que admites? ¿Cuándo te diste cuenta de que te importaba?", "Dibuja lo que encontrarías enfocando el telescopio."],
+  ["Un mensaje interceptado", "¿Qué frase de alguien todavía te suena exactamente con su voz? ¿Qué cambia cuando la recuerdas hoy?", "Dibuja la escena en que la oíste y deja el globo sin texto."],
+  ["La banda sonora de un giro inesperado", "Si la escena en la que cambiaste de rumbo tuviera música, ¿qué sonaría en el instante del cambio y qué sonaría después?", "Ilustra dos portadas para ese antes y después."],
+  ["Un teatro con los ojos cerrados", "¿Qué sonido, distancia o gesto te puede poner nervioso de una forma que sí disfrutas? ¿Qué te hace distinguirlo del nervio incómodo?", "Dibuja solo las sombras de la escena."],
+  ["Un talento para gastar cinco minutos", "¿Qué actividad haces tan a gusto que cinco minutos se te vuelven una hora? ¿Cómo empezaste y qué te mantiene ahí?", "Dibuja un reloj que pierde la noción del tiempo."],
+  ["La ciudad de tus pequeños rituales", "¿Qué costumbre repetirías incluso si te mudaras lejos y nadie a tu alrededor la entendiera? ¿Qué te sostiene de ella?", "Dibuja una calle donde esa costumbre se vea por todas partes."],
+  ["Un cartel para una conversación difícil", "¿Qué conversación empezaste con miedo y terminó acercándote a alguien? ¿Qué hizo la otra persona para que pudieras seguir hablando?", "Dibuja dos sillas y el detalle que cambió el ambiente."],
+  ["Una brújula para cambiar de rumbo", "¿En qué te das cuenta de que estás eligiendo algo por gusto propio, incluso si los demás escogerían otra cosa?", "Dibuja una brújula con cuatro direcciones que te representen."],
+  ["El patio de recreo del futuro", "¿Qué cosa harías solo por diversión si nadie te preguntara para qué sirve? ¿Qué tendrías que dejar de tomarte tan en serio para empezar?", "Dibuja el lugar que necesitarías para jugar sin afán."],
+  ["Una escena con final abierto", "¿Qué te da curiosidad que pueda pasar entre nosotros cuando volvamos a vernos? ¿Qué detalle crees que encendería el momento?", "Dibuja el primer plano de la escena y deja el resto sin terminar."],
 ] as const;
 
 export const favorites = [1, 3, 6, 10, 12, 18] as const;
+
+export const themes = [
+  { name: "Para reír", glyph: "✺", tone: "peach", ids: [1, 2, 4, 7, 9, 22, 24, 26, 30, 35] },
+  { name: "Para recordar", glyph: "◒", tone: "honey", ids: [3, 5, 11, 13, 15, 23, 29, 32, 36] },
+  { name: "Guiños y química", glyph: "♡", tone: "rose", ids: [18, 27, 34, 40] },
+  { name: "Para conocerse", glyph: "✦", tone: "lilac", ids: [6, 8, 10, 12, 14, 16, 17, 25, 28, 31, 37] },
+  { name: "Para imaginar", glyph: "☾", tone: "mint", ids: [19, 20, 21, 33, 38, 39] },
+] as const;

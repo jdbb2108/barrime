@@ -4,7 +4,7 @@ import "./cita.css";
 
 export const metadata: Metadata = {
   title: "Dibuja conmigo",
-  description: "Veinte rondas para dibujar, escuchar y conversar.",
+  description: "Cuarenta rondas para dibujar, escuchar y conversar.",
 };
 
 export default function DatePage() {

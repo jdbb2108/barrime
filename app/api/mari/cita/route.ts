@@ -1,3 +1,4 @@
+import { rounds } from "../../../mari/cita/rounds";
 import { NextRequest, NextResponse } from "next/server";
 import { config, response, sameOrigin, supabase, withUser } from "../supabase";
 
@@ -5,7 +6,7 @@ export const dynamic = "force-dynamic";
 const limit = 600_000;
 
 function validRound(value: unknown): value is number {
-  return typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= 20;
+  return typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= rounds.length;
 }
 
 function failure(status: number) {

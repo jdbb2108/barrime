@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import Drawing from "./Canvas";
 import RoundPhoto from "./RoundPhoto";
-import { favorites, rounds } from "./rounds";
+import ThemeDeck from "./ThemeDeck";
+import { rounds } from "./rounds";
 
 type Entry = { own: boolean; title: string; url: string; drawing: string | null; callPhoto: string | null; songPhoto: string | null };
 type Snapshot = { nickname: string | null; round: number; entries: Entry[] };
@@ -12,6 +13,9 @@ const endpoint = "/api/mari/cita";
 function photoSource(round: number, side: "mine" | "other", slot: "call" | "song", version?: string | null) {
   return version ? endpoint + "?round=" + round + "&photo=" + side + "-" + slot + "&v=" + encodeURIComponent(version) : null;
 }
+
+const stages = ["Canciones", "Dibujo", "Recuerdos"] as const;
+type Stage = 0 | 1 | 2;
 
 const roundNumber = (round: number) => String(round).padStart(2, "0");
 
@@ -22,7 +26,7 @@ function Music({ mine, other, busy, round, save, savePhoto }: {
   const [editing, setEditing] = useState(false);
   return <section className="date-paper date-music" aria-labelledby="date-music-title">
     <h2 id="date-music-title">Dos canciones</h2>
-    <p>Quien abre la ronda elige la primera. El otro elige la segunda después de escuchar la historia.</p>
+    <p>Elijan una canción cada uno para acompañar el dibujo.</p>
     <div className="date-records">
       {[{ label: "Tu canción", entry: mine }, { label: "Su canción", entry: other }].map(({ label, entry }) => <div key={label}>
         <span className="date-record" aria-hidden="true">♪</span>
@@ -48,6 +52,8 @@ function Music({ mine, other, busy, round, save, savePhoto }: {
 }
 
 export default function DateRoom() {
+  const [stage, setStage] = useState<Stage | null>(null);
+  const stageAnchor = useRef<HTMLDivElement>(null);
   const [round, setRound] = useState(1);
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const [mode, setMode] = useState<"loading" | "signin" | "ready" | "error">("loading");
@@ -79,26 +85,38 @@ export default function DateRoom() {
     const initial = Number.isInteger(requested) && requested >= 1 && requested <= rounds.length ? requested : 1;
     activeRound.current = initial;
     setRound(initial);
+    if (requested === initial) setStage(0);
     void load(initial);
   }, [load]);
 
   useEffect(() => {
-    if (mode !== "ready" || busy) return;
+    if (mode !== "ready" || busy || stage === null) return;
     const refresh = () => { if (!document.hidden) void load(activeRound.current, true); };
     const timer = window.setInterval(refresh, 4500);
     window.addEventListener("focus", refresh);
     return () => { window.clearInterval(timer); window.removeEventListener("focus", refresh); };
-  }, [busy, load, mode]);
+  }, [busy, load, mode, stage]);
 
   function go(target: number) {
-    if (target < 1 || target > rounds.length || target === activeRound.current) return;
+    if (!Number.isInteger(target) || target < 1 || target > rounds.length || busy) return;
     activeRound.current = target;
     setRound(target);
-    setMessage("");
+    changeStage(0);
     const link = new URL(window.location.href);
     link.searchParams.set("ronda", String(target));
     window.history.replaceState(null, "", link);
     if (mode === "ready") void load(target);
+  }
+
+  function changeStage(value: Stage | null) {
+    setStage(value);
+    setMessage("");
+    if (value === null) {
+      const link = new URL(window.location.href);
+      link.searchParams.delete("ronda");
+      window.history.replaceState(null, "", link);
+    }
+    requestAnimationFrame(() => stageAnchor.current?.focus());
   }
 
   async function signIn(event: FormEvent<HTMLFormElement>) {
@@ -156,7 +174,7 @@ export default function DateRoom() {
         <Link href="/mari/lejos">Lejos</Link><Link href="/mari/bitacora">Bitácora</Link><Link href="/mari/cita" aria-current="page">La cita</Link>
       </nav></header>
       <section className="date-hero">
-        <div><h1>Dibuja conmigo<span>.</span></h1><p>Veinte rondas. En cada una, un dibujo, una pregunta y una canción de cada uno.</p></div>
+        <div><h1>Dibuja conmigo<span>.</span></h1><p>Elijan una de 40 tarjetas, pongan una canción cada uno y dibujen mientras conversan.</p></div>
         <div className="date-hero-record" aria-hidden="true"><span>♥</span></div>
       </section>
       {message && <p className="date-status" role="status">{message}</p>}
@@ -168,41 +186,38 @@ export default function DateRoom() {
         <label>Contraseña<input name="password" type="password" autoComplete="current-password" required /></label>
         <button className="date-primary" disabled={busy}>Entrar a la cita</button>
       </form>}
-      {mode === "ready" && <>
-        <div className="date-round-nav">
-          <label>Elegir ronda<select value={round} disabled={busy} onChange={(event) => go(Number(event.target.value))}>
-            {rounds.map(([name], index) => <option value={index + 1} key={name}>{roundNumber(index + 1)} · {name}</option>)}
-          </select></label>
-          <div className="date-actions">
-            <button type="button" className="date-text" disabled={busy} onClick={() => {
-              const alternatives = rounds.map((_, index) => index + 1).filter((number) => number !== round);
-              go(alternatives[Math.floor(Math.random() * alternatives.length)]);
-            }}>Al azar</button>
+      {mode === "ready" && <div className="date-stage-anchor" ref={stageAnchor} tabIndex={-1}>
+        {stage === null ? <ThemeDeck current={round} open={go} /> : <>
+          <div className="date-stage-top">
+            <button type="button" className="date-text" disabled={busy} onClick={() => changeStage(null)}>← Volver al mazo</button>
             <button type="button" className="date-text" onClick={() => void copyRound()}>Copiar enlace de ronda</button>
           </div>
-        </div>
-        <div className="date-layout">
-          <div className="date-column">
-            <section className="date-paper date-prompt" aria-labelledby="date-round-title">
-              <p className="date-counter">Ronda {roundNumber(round)} de 20</p>
-              <h2 id="date-round-title">{theme}</h2>
-              <p>{prompt}</p>
-              <details key={round} className="date-question">
-                <summary>Abrir la pregunta</summary>
-                <p>{question}</p>
-              </details>
-              <div className="date-step">
-                <button type="button" className="date-text" disabled={round === 1 || busy} onClick={() => go(round - 1)}>← Anterior</button>
-                <button type="button" className="date-text" disabled={round === 20 || busy} onClick={() => go(round + 1)}>Siguiente →</button>
-              </div>
-            </section>
+          <section className="date-paper date-prompt date-round-intro" aria-labelledby="date-round-title">
+            <p className="date-counter">Ronda {roundNumber(round)} de {rounds.length}</p>
+            <h2 id="date-round-title">{theme}</h2>
+            <nav className="date-stage-nav" aria-label="Etapas de la ronda">
+              {stages.map((label, index) => <button key={label} type="button" disabled={busy} aria-current={index === stage ? "step" : undefined}
+                onClick={() => changeStage(index as Stage)}><span>{index + 1}</span>{label}</button>)}
+            </nav>
+          </section>
+          {stage === 0 && <div className="date-stage">
             <Music key={round} round={round} mine={mine} other={other} busy={busy}
               save={(title, url) => save({ action: "song", title, url }, "Canción guardada para los dos.")}
               savePhoto={(photo) => save({ action: "photo", slot: "song", photo }, photo ? "Foto de la canción guardada." : "Foto retirada.", round)} />
-          </div>
-          <div className="date-column">
+            <div className="date-stage-next"><button type="button" className="date-primary" disabled={busy} onClick={() => changeStage(1)}>Ir al dibujo →</button></div>
+          </div>}
+          {stage === 1 && <div className="date-stage date-draw-stage">
+            <div className="date-draw-prompt date-paper">
+              <p>{prompt}</p>
+              <details key={round} className="date-question"><summary>Abrir la pregunta</summary><p>{question}</p></details>
+              {(mine?.url || other?.url) && <div className="date-actions">{[{ entry: mine, label: "Tu canción" }, { entry: other, label: "Su canción" }].map(({ entry, label }) =>
+                entry?.url && /^https:\/\//.test(entry.url) && <a key={label} href={entry.url} target="_blank" rel="noopener noreferrer">♪ {entry.title || label} ↗</a>)}</div>}
+            </div>
             <Drawing key={(snapshot?.nickname ?? "mari") + ":" + round} localKey={"mari.cita:" + (snapshot?.nickname ?? "mari") + ":" + round}
               busy={busy} share={(drawing) => save({ action: "drawing", drawing }, "Dibujo compartido en esta ronda.")} />
+            <div className="date-stage-next"><button type="button" className="date-primary" disabled={busy} onClick={() => changeStage(2)}>Ver recuerdos →</button></div>
+          </div>}
+          {stage === 2 && <div className="date-stage">
             <section className="date-paper date-gallery" aria-labelledby="date-gallery-title">
               <h2 id="date-gallery-title">Lo que dibujaron</h2>
               <div>
@@ -224,14 +239,10 @@ export default function DateRoom() {
                 <RoundPhoto label="Su foto de la videollamada" source={photoSource(round, "other", "call", other?.callPhoto)} />
               </div>
             </section>
-          </div>
-        </div>
-        <details className="date-paper date-favorites">
-          <summary>Las seis que elegimos para empezar</summary>
-          <div className="date-actions">{favorites.map((number) => <button type="button" className="date-text" key={number}
-            disabled={busy || number === round} onClick={() => go(number)}>{roundNumber(number)} · {rounds[number - 1][0]}</button>)}</div>
-        </details>
-      </>}
+            <div className="date-stage-next"><button type="button" className="date-primary" disabled={busy} onClick={() => changeStage(null)}>Elegir otra tarjeta →</button></div>
+          </div>}
+        </>}
+      </div>}
     </div>
   </main>;
 }

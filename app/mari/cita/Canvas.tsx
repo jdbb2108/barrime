@@ -2,22 +2,28 @@
 
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 
-const palette = [["Ciruela", "#4a2645"], ["Rosa", "#bc5062"], ["Azul", "#356779"], ["Ocre", "#aa6529"], ["Verde", "#52733d"]];
+const palette = [["Ciruela", "#4a2645"], ["Rosa", "#bc5062"], ["Azul", "#356779"], ["Ocre", "#aa6529"], ["Verde", "#52733d"], ["Carbón", "#25242b"], ["Violeta", "#7957b2"], ["Coral", "#d36d4d"]];
 const width = 900;
-const height = 620;
+const height = 780;
+type Frame = { image: ImageData; dirty: boolean };
 
 export default function Drawing({ localKey, busy, share }: {
   localKey: string; busy: boolean; share: (drawing: string) => Promise<boolean>;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const history = useRef<{ image: ImageData; dirty: boolean }[]>([]);
+  const history = useRef<Frame[]>([]);
+  const future = useRef<Frame[]>([]);
+  const focusButton = useRef<HTMLButtonElement>(null);
   const pointer = useRef<{ id: number; x: number; y: number } | null>(null);
   const [ink, setInk] = useState(palette[0][1]);
-  const [thick, setThick] = useState(false);
+  const [size, setSize] = useState(5);
+  const [expanded, setExpanded] = useState(false);
+  const [grid, setGrid] = useState(true);
   const [eraser, setEraser] = useState(false);
   const [ready, setReady] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [undoCount, setUndoCount] = useState(0);
+  const [redoCount, setRedoCount] = useState(0);
   const [storageIssue, setStorageIssue] = useState(false);
 
   useEffect(() => {
@@ -43,6 +49,17 @@ export default function Drawing({ localKey, busy, share }: {
     setReady(true);
   }, [localKey]);
 
+  useEffect(() => {
+    if (!expanded) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") { setExpanded(false); focusButton.current?.focus(); }
+    };
+    window.addEventListener("keydown", escape);
+    return () => { document.body.style.overflow = previous; window.removeEventListener("keydown", escape); };
+  }, [expanded]);
+
   function persist(hasInk = true) {
     const element = canvas.current;
     if (!element) return;
@@ -55,7 +72,9 @@ export default function Drawing({ localKey, busy, share }: {
 
   function remember(context: CanvasRenderingContext2D) {
     history.current = [...history.current.slice(-11), { image: context.getImageData(0, 0, width, height), dirty }];
+    future.current = [];
     setUndoCount(history.current.length);
+    setRedoCount(0);
   }
 
   function stroke(event: PointerEvent<HTMLCanvasElement>, start: boolean) {
@@ -70,11 +89,15 @@ export default function Drawing({ localKey, busy, share }: {
     }
     context.globalCompositeOperation = eraser ? "destination-out" : "source-over";
     context.strokeStyle = ink;
-    context.lineWidth = eraser ? 30 : thick ? 9 : 4;
+    context.lineWidth = eraser ? Math.max(15, size * 3) : size;
+    const points = start ? [] : event.nativeEvent.getCoalescedEvents?.() ?? [];
     context.lineCap = "round";
     context.lineJoin = "round";
     context.beginPath();
     context.moveTo(pointer.current?.x ?? x - .01, pointer.current?.y ?? y);
+    for (const point of points) {
+      context.lineTo((point.clientX - box.left) * width / box.width, (point.clientY - box.top) * height / box.height);
+    }
     context.lineTo(x, y);
     context.stroke();
     pointer.current = { id: event.pointerId, x, y };
@@ -87,13 +110,18 @@ export default function Drawing({ localKey, busy, share }: {
     persist();
   }
 
-  function undo() {
-    const frame = history.current.pop();
-    if (!frame) return;
+  function restore(direction: "undo" | "redo") {
+    if (pointer.current) return;
+    const from = direction === "undo" ? history.current : future.current;
+    const to = direction === "undo" ? future.current : history.current;
     const context = canvas.current?.getContext("2d");
-    context?.putImageData(frame.image, 0, 0);
+    const frame = from.pop();
+    if (!frame || !context) return;
+    to.push({ image: context.getImageData(0, 0, width, height), dirty });
+    context.putImageData(frame.image, 0, 0);
     setDirty(frame.dirty);
     setUndoCount(history.current.length);
+    setRedoCount(future.current.length);
     persist(frame.dirty);
   }
 
@@ -113,21 +141,29 @@ export default function Drawing({ localKey, busy, share }: {
     link.click();
   }
 
-  return <section className="date-paper date-board" aria-labelledby="date-board-title">
-    <div className="date-board-head"><h2 id="date-board-title">Tu dibujo</h2><span>Usa el dedo o el mouse</span></div>
+  return <section className="date-paper date-board" data-expanded={expanded} aria-labelledby="date-board-title">
+    <div className="date-board-head"><h2 id="date-board-title">Tu dibujo</h2>
+      <button type="button" ref={focusButton} className="date-text" aria-pressed={expanded} onClick={() => setExpanded(!expanded)}>
+        {expanded ? "Salir del modo amplio" : "Ampliar lienzo"}
+      </button>
+    </div>
     <div className="date-tools" aria-label="Herramientas de dibujo">
       <div className="date-colors" role="group" aria-label="Colores">
         {palette.map(([name, color]) => <button key={color} type="button" style={{ background: color }} title={name}
           aria-label={name} aria-pressed={!eraser && ink === color} onClick={() => { setInk(color); setEraser(false); }} />)}
       </div>
-      <button type="button" className="date-text" aria-pressed={thick} onClick={() => setThick(!thick)}>{thick ? "Trazo grueso" : "Trazo fino"}</button>
-      <button type="button" className="date-text" aria-pressed={eraser} onClick={() => setEraser(!eraser)}>Borrador</button>
-      <button type="button" className="date-text" disabled={!undoCount} onClick={undo}>Deshacer</button>
-      <button type="button" className="date-text" disabled={!ready || !dirty} onClick={clear}>Limpiar</button>
+      <label className="date-brush">Grosor <input type="range" min={2} max={32} value={size} onChange={(event) => setSize(Number(event.target.value))} /></label>
+      <div className="date-edit-tools">
+        <button type="button" className="date-text" aria-pressed={eraser} onClick={() => setEraser(!eraser)}>Borrador</button>
+        <button type="button" className="date-text" disabled={!undoCount} onClick={() => restore("undo")}>Deshacer</button>
+        <button type="button" className="date-text" disabled={!redoCount} onClick={() => restore("redo")}>Rehacer</button>
+        <button type="button" className="date-text" aria-pressed={grid} onClick={() => setGrid(!grid)}>Guía</button>
+        <button type="button" className="date-text" disabled={!ready || !dirty} onClick={clear}>Limpiar</button>
+      </div>
     </div>
-    <canvas ref={canvas} width={width} height={height} aria-label="Lienzo de dibujo"
+    <div className="date-canvas-wrap"><canvas ref={canvas} width={width} height={height} aria-label="Lienzo de dibujo" data-grid={grid}
       onPointerDown={(event) => stroke(event, true)} onPointerMove={(event) => stroke(event, false)}
-      onPointerUp={finish} onPointerCancel={finish} onLostPointerCapture={finish} />
+      onPointerUp={finish} onPointerCancel={finish} onLostPointerCapture={finish} /></div>
     <div className="date-board-foot">
       <small>{storageIssue ? "Este navegador no pudo guardar tu borrador." : "Tu borrador se guarda en este dispositivo."}</small>
       <button type="button" className="date-text" disabled={!dirty} onClick={download}>Descargar PNG</button>
